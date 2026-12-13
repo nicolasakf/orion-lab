@@ -79,9 +79,7 @@ impl AgentsViewMode {
                 Ok(Ok(data)) => serde_json::from_value(data["runs"].clone())
                     .map_err(|error| format!("{error:#}")),
                 Ok(Err(error)) => Err(format!("{error:#}")),
-                Err(_) => {
-                    Err("timed out waiting for the Prime Env Harness daemon response".to_owned())
-                }
+                Err(_) => Err("timed out waiting for the Orion Lab daemon response".to_owned()),
             };
             let _ = ui_tx.send(UiInput::EnvironmentRuns { runs });
         });

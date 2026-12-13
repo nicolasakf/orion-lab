@@ -230,8 +230,7 @@ impl SessionUi {
                         epoch,
                         heartbeats: Vec::new(),
                         fetch_error: Some(
-                            "timed out waiting for the Prime Env Harness daemon response"
-                                .to_string(),
+                            "timed out waiting for the Orion Lab daemon response".to_string(),
                         ),
                     });
                 }

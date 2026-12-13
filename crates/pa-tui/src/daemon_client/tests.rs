@@ -274,13 +274,13 @@ fn idle_notification_broadcast_parses_to_the_notice_to_post() {
     // title and body the terminal posts.
     let value = json!({
         "type": "idle_notification",
-        "title": "Prime Env Harness chat in poker",
+        "title": "Orion Lab chat in poker",
         "body": "Waiting for your review or reply",
     });
     assert!(matches!(
         client_event_from_value(&value),
         Some(DaemonClientEvent::IdleNotification { title, body })
-            if title == "Prime Env Harness chat in poker"
+            if title == "Orion Lab chat in poker"
                 && body == "Waiting for your review or reply"
     ));
 }

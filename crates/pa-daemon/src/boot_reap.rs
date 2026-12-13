@@ -479,7 +479,7 @@ fn socket_spelling_of(pid: u32, value: &str) -> String {
 pub(crate) fn is_product_binary(exe: &str) -> bool {
     matches!(
         Path::new(exe).file_name().and_then(|name| name.to_str()),
-        Some("prime-agent" | "prime-env-harness" | "pa-daemon")
+        Some("prime-agent" | "prime-env-harness" | "orion-lab" | "pa-daemon")
     )
 }
 

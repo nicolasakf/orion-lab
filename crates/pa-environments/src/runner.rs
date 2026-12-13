@@ -17,8 +17,8 @@ use tokio_util::sync::CancellationToken;
 use uuid::Uuid;
 
 const MAX_FRAME_BYTES: usize = 8 * 1024 * 1024;
-pub(crate) const PYTHON_IMAGE: &str = "prime-env-harness-python:1";
-pub(crate) const NODE_IMAGE: &str = "prime-env-harness-node:1";
+pub(crate) const PYTHON_IMAGE: &str = "orion-lab-python:1";
+pub(crate) const NODE_IMAGE: &str = "orion-lab-node:1";
 
 #[derive(Debug, Clone)]
 pub struct HostCall {
@@ -95,7 +95,7 @@ pub(crate) async fn command_output(mut command: Command, seconds: u64) -> Result
 }
 
 pub(crate) async fn local_python() -> Result<String> {
-    let candidates = std::env::var("PRIME_ENV_PYTHON").map_or_else(
+    let candidates = std::env::var("ORION_LAB_PYTHON").map_or_else(
         |_| {
             vec![
                 "python3".into(),
@@ -118,7 +118,7 @@ pub(crate) async fn local_python() -> Result<String> {
             return Ok(program);
         }
     }
-    bail!("local execution requires Python 3.10 or newer; set PRIME_ENV_PYTHON to its executable")
+    bail!("local execution requires Python 3.10 or newer; set ORION_LAB_PYTHON to its executable")
 }
 
 pub(crate) fn validate_policy(policy: &ExecutionPolicy) -> Result<()> {
@@ -155,9 +155,16 @@ pub(crate) fn validate_policy(policy: &ExecutionPolicy) -> Result<()> {
             || source.to_string_lossy().contains("docker.sock")
             || home.is_some_and(|home| {
                 source == home
-                    || [".prime", ".prime-env-harness", ".codex", ".aws", ".docker"]
-                        .iter()
-                        .any(|name| source.starts_with(home.join(name)))
+                    || [
+                        ".prime",
+                        ".prime-env-harness",
+                        ".orion-lab",
+                        ".codex",
+                        ".aws",
+                        ".docker",
+                    ]
+                    .iter()
+                    .any(|name| source.starts_with(home.join(name)))
             })
         {
             bail!("host configuration directories and the Docker socket cannot be mounted");
@@ -271,7 +278,7 @@ pub(crate) fn docker_command(
         ));
     }
     for name in &policy.secrets {
-        let key = format!("PRIME_ENV_SECRET_{name}");
+        let key = format!("ORION_LAB_SECRET_{name}");
         let value =
             std::env::var(&key).with_context(|| format!("named secret {name} is unavailable"))?;
         // Pass values in the CLI process environment, not argv or definition files.
@@ -294,7 +301,7 @@ impl Worker {
         validate_policy(policy)?;
         std::fs::create_dir_all(workspace)?;
         let container = (policy.backend == ExecutionBackend::Docker)
-            .then(|| format!("prime-env-{}", Uuid::new_v4()));
+            .then(|| format!("orion-lab-{}", Uuid::new_v4()));
         let mut command = match policy.backend {
             ExecutionBackend::Local => {
                 let program = match language {
@@ -317,7 +324,7 @@ impl Worker {
                 for name in &policy.secrets {
                     command.env(
                         name,
-                        std::env::var(format!("PRIME_ENV_SECRET_{name}"))
+                        std::env::var(format!("ORION_LAB_SECRET_{name}"))
                             .with_context(|| format!("named secret {name} is unavailable"))?,
                     );
                 }

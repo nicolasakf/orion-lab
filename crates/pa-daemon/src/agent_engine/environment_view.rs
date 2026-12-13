@@ -132,14 +132,14 @@ async fn replay(root: &Path, definition: &str, id: &str, viewer: Option<&str>) -
 /// as the error.
 async fn export_replay(root: &Path, id: &str, viewer: Option<&str>) -> Result<()> {
     let scratch = std::env::temp_dir().join(format!(
-        "prime-env-viewer-tool-{}",
+        "orion-lab-viewer-tool-{}",
         uuid::Uuid::new_v4().simple()
     ));
     std::fs::create_dir_all(&scratch)?;
     let outcome = async {
         std::fs::write(scratch.join("viewer_tool.py"), VIEWER_TOOL)?;
         std::fs::write(scratch.join("viewer_runtime.js"), VIEWER_RUNTIME)?;
-        let python = std::env::var("PRIME_ENV_PYTHON").unwrap_or_else(|_| "python3".into());
+        let python = std::env::var("ORION_LAB_PYTHON").unwrap_or_else(|_| "python3".into());
         let mut command = tokio::process::Command::new(python);
         command
             .arg("-I")

@@ -468,14 +468,14 @@ fn pad_end(value: &str, width: usize) -> String {
 
 /// The full `--help` output, mirroring `formatTopLevelHelp`.
 pub fn format_top_level_help() -> String {
-    let environment_app = std::env::var_os("PRIME_ENV_HARNESS_APP").is_some();
+    let environment_app = std::env::var_os("ORION_LAB_APP").is_some();
     let app_name = if environment_app {
-        "prime-env-harness"
+        "orion-lab"
     } else {
         APP_NAME
     };
     let purpose = if environment_app {
-        "Build and run executable environments on Prime"
+        "Build, run, and evaluate AI environments"
     } else {
         "AI coding assistant with a Python REPL tool"
     };
@@ -507,7 +507,7 @@ pub fn format_top_level_help() -> String {
         .collect::<Vec<_>>()
         .join("\n\n");
     if environment_app {
-        options.push_str("\n\nEnvironment harness:\n  --data-dir <directory>  Isolated application state (default: ~/.prime-env-harness)\n\nIn chat: /env list, /env create, /env policy, /env validate, /env save,\n         /env enter, /env act, /env status, /env leave, /env resume.\nPython execution and Docker isolation are independent, optional choices.");
+        options.push_str("\n\nOrion Lab:\n  --data-dir <directory>  Isolated application state (default: ~/.orion-lab)\n\nIn chat: /env list, /env create, /env policy, /env validate, /env save,\n         /env enter, /env act, /env status, /env leave, /env resume.\nPython execution and Docker isolation are independent, optional choices.");
     }
     let command_lines: Vec<String> = commands
         .iter()
@@ -516,7 +516,7 @@ pub fn format_top_level_help() -> String {
                 "  {}  {}",
                 pad_end(spec.path[0], command_width),
                 if environment_app && spec.path == ["update"] {
-                    "Manual builds from nicolasakf/prime-env-harness; no installer available"
+                    "Manual builds from nicolasakf/orion-lab; no installer available"
                 } else {
                     spec.summary
                 }
@@ -543,9 +543,9 @@ pub fn format_top_level_help() -> String {
 
 /// Per-command help output, mirroring `formatCommandHelp`.
 pub fn format_command_help(path: &[&str]) -> Option<String> {
-    let environment_app = std::env::var_os("PRIME_ENV_HARNESS_APP").is_some();
+    let environment_app = std::env::var_os("ORION_LAB_APP").is_some();
     if environment_app && path == ["update"] {
-        return Some("Prime Env Harness updates are manual Cargo builds from nicolasakf/prime-env-harness. No installer or release channel is available.".into());
+        return Some("Orion Lab updates are manual Cargo builds from nicolasakf/orion-lab. No installer or release channel is available.".into());
     }
     let spec = get_command_spec(path)?;
     let children = get_child_command_specs(path);
@@ -590,7 +590,7 @@ pub fn format_command_help(path: &[&str]) -> Option<String> {
     }
     let help = sections.join("\n");
     Some(if environment_app {
-        help.replace(APP_NAME, "prime-env-harness")
+        help.replace(APP_NAME, "orion-lab")
     } else {
         help
     })

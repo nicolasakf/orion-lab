@@ -12,7 +12,7 @@ different kinds of object. Keep them apart.
 | Pinned to | Exact definition versions it was verified on (`compatible_versions`) | The template revision and version it was generated from |
 | Edit it | Only with the user's approval | Freely; the edit is recorded as a divergence |
 
-`<root>` is `~/.prime-env-harness/environments`. The template id is a short readable
+`<root>` is `~/.orion-lab/environments`. The template id is a short readable
 name such as `game-report`. A template's `revision` is `v1`, `v2`, and so on.
 
 A **definition** is what `save_environment` stores; a **version** is its content

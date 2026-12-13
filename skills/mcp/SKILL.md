@@ -1,13 +1,13 @@
 ---
 name: mcp
-description: "Use external MCP services through Prime Env Harness connections, or call public remote MCP servers directly over Streamable HTTP. Exa's public MCP is the web-research fallback when `websearch` (Brave) fails; respect its anonymous rate limits."
+description: "Use external MCP services through Orion Lab connections, or call public remote MCP servers directly over Streamable HTTP. Exa's public MCP is the web-research fallback when `websearch` (Brave) fails; respect its anonymous rate limits."
 ---
 
 # MCP Services
 
-Prime Env Harness MCP services use the pre-imported `mcp` module. Public remote MCP
+Orion Lab MCP services use the pre-imported `mcp` module. Public remote MCP
 servers can also be called directly over Streamable HTTP from the Python kernel;
-they do not need a Prime Env Harness connection or catalog entry.
+they do not need a Orion Lab connection or catalog entry.
 
 ## Exa: fallback for web research
 

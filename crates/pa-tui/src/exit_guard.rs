@@ -308,7 +308,7 @@ fn spawn_watchdog(state: &Arc<GuardState>) {
 /// deliberate, not a crash).
 fn force_quit() -> ! {
     crate::exit_restore::restore_terminal();
-    eprintln!("Prime Env Harness: shutdown stalled; forced exit.");
+    eprintln!("Orion Lab: shutdown stalled; forced exit.");
     std::process::exit(0)
 }
 

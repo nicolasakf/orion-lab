@@ -79,7 +79,7 @@ impl Terminal {
             json!({"providers":{"environment-test":{"api":"openai-completions","baseUrl":"http://127.0.0.1:9/v1","apiKey":"test-only","models":[{"id":"env-test","name":"Env Test Model","contextWindow":128_000,"maxTokens":4096}]}}}).to_string(),
         )
         .unwrap();
-        let mut supervisor = Command::new(env!("CARGO_BIN_EXE_prime-env-harness"))
+        let mut supervisor = Command::new(env!("CARGO_BIN_EXE_orion-lab"))
             .arg("--data-dir")
             .arg(root.path())
             .args(["--mode", "daemon"])
@@ -109,7 +109,7 @@ impl Terminal {
             None,
         )
         .unwrap();
-        let mut command = Command::new(env!("CARGO_BIN_EXE_prime-env-harness"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_orion-lab"));
         command
             .arg("--data-dir")
             .arg(root.path())

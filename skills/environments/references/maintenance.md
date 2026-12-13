@@ -6,7 +6,7 @@ two layers. Decide which before you change anything.
 | Layer | What it is | You may change it? |
 |---|---|---|
 | Environment | One definition's rules, actions, observations, `agent_view`, `instructions`, setup schema, checks, dependencies, and its own helper modules | Yes. This is your job. |
-| Harness | The Prime Env Harness program and everything that serves every environment: the host, broker and runner, the SDK and runner copies inside a draft (`sdk.py`, `sdk.ts`, `runner.py`), prompt layers, skills, docs, the `environments` Python module, the TUI | **Never.** |
+| Harness | The Orion Lab program and everything that serves every environment: the host, broker and runner, the SDK and runner copies inside a draft (`sdk.py`, `sdk.ts`, `runner.py`), prompt layers, skills, docs, the `environments` Python module, the TUI | **Never.** |
 
 You build, validate, run, supervise, and edit environments. You do not edit the
 harness, whether it is an installed binary, a source checkout you happen to be
@@ -43,7 +43,7 @@ Ask: *can I state the problem without naming this environment?*
    sound workaround exists, stop and say so.
 
 Recommendations are stored as one file each under
-`<root>/harness-recommendations/` (`<root>` is `~/.prime-env-harness/environments`).
+`<root>/harness-recommendations/` (`<root>` is `~/.orion-lab/environments`).
 The user reviews that folder and turns accepted items into harness changes.
 
 Write each recommendation so a maintainer who has never seen the environment can

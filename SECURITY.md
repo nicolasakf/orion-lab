@@ -12,7 +12,7 @@ issue before disclosing it publicly.
 
 ## Scope and expectations
 
-Prime Env Harness runs model-generated and environment-supplied code with your user
+Orion Lab runs model-generated and environment-supplied code with your user
 permissions.
 
 - **Local execution is not a sandbox.** Use the Docker backend, and grant networking,

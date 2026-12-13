@@ -51,7 +51,7 @@ either changes.
 ## Development workflow
 
 - During iteration, require focused checks appropriate to the changed behavior.
-  Use debug `cargo run -p pa-cli --bin prime-env-harness` for manual checks; Cargo
+  Use debug `cargo run -p pa-cli --bin orion-lab` for manual checks; Cargo
   rebuilds automatically on restart. Reserve release builds for final validation
   or checks that require optimized performance.
 - Run heavy Cargo commands sequentially. Optional `-j 2` or
@@ -82,16 +82,16 @@ either changes.
 - Bulk data files are exempt from the size guidance; the exemption's reason is that the file mirrors an upstream data source.
 # Project scope
 
-This is Prime Env Harness, an independent project that began from Prime Agent. There is no
+This is Orion Lab, an independent project that began from Prime Agent. There is no
 Prime Agent or TypeScript parity requirement: inherited builder behavior may change
 deliberately when the PR says so. Do not flag a change for diverging from Prime Agent;
 flag unintended behavior changes and cycle-free crate dependency violations.
 Environment definitions, execution, participant tools/policy, the `environments_v1`
-daemon extension, and `/env` UI are Prime Env Harness's own surfaces. Product purpose is
+daemon extension, and `/env` UI are Orion Lab's own surfaces. Product purpose is
 building environments, running evaluations, and creating benchmarks; flag changes that
 add RL or fine-tuning functionality to the harness. `pa-environments` depends on `pa-types`; core and daemon may use
 it; TUI only uses shared wire types. Docker remains optional for all capabilities.
-Keep Prime Env Harness state and updates independent of any Prime Agent installation.
+Keep Orion Lab state and updates independent of any Prime Agent installation.
 Environment vs harness: a change to one environment (definition, rules, actions,
 views, prompts, policy, data, tests) belongs only in that environment's files
 (`crates/pa-environments/fixtures/<env>/`, `examples/<env>/`, its dedicated test file, or its definition in

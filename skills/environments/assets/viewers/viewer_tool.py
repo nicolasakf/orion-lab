@@ -4,7 +4,7 @@
 A viewer is an environment-specific web page that draws a run's state. The
 harness supplies the run data, a playback shell and the `env` bridge; the
 viewer supplies every pixel. Two kinds of object live under the environments
-root (default ~/.prime-env-harness/environments):
+root (default ~/.orion-lab/environments):
 
   viewers/<definition-id>/<viewer-id>/          reusable viewer source, no run data
       viewer.json   id, title, definition_id, compatible_versions, revision, content_hash, shell, ...
@@ -30,7 +30,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-DEFAULT_ROOT = Path.home() / ".prime-env-harness" / "environments"
+DEFAULT_ROOT = Path.home() / ".orion-lab" / "environments"
 RUNTIME = Path(__file__).with_name("viewer_runtime.js")
 DATA_FORMAT = 1
 MAX_SOURCE_BYTES = 5 * 1024 * 1024

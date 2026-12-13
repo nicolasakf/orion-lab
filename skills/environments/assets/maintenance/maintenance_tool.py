@@ -2,7 +2,7 @@
 """Environment changelogs and harness recommendations (stdlib only).
 
 Two kinds of note live under the environments root (default
-~/.prime-env-harness/environments), outside the definitions they describe:
+~/.orion-lab/environments), outside the definitions they describe:
 
   changelogs/<definition-id>/CHANGELOG.md        what each saved version changed, newest first
   harness-recommendations/<date>-<slug>.md       a harness-level change the builder could not make
@@ -26,7 +26,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-DEFAULT_ROOT = Path.home() / ".prime-env-harness" / "environments"
+DEFAULT_ROOT = Path.home() / ".orion-lab" / "environments"
 HASH = re.compile(r"^[0-9a-f]{64}$")
 STATUSES = ("open", "accepted", "done", "rejected")
 

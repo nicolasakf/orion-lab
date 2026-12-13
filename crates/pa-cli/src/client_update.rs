@@ -15,8 +15,8 @@ pub struct ClientUpdate;
 impl pa_tui::update_command::UpdateCommands for ClientUpdate {
     fn run_update(&self) -> pa_tui::update_command::UpdateRunFuture {
         Box::pin(async {
-            if std::env::var_os("PRIME_ENV_HARNESS_APP").is_some() {
-                return Err("Updates are manual builds from nicolasakf/prime-env-harness; no installer or release channel is available.".into());
+            if std::env::var_os("ORION_LAB_APP").is_some() {
+                return Err("Updates are manual builds from nicolasakf/orion-lab; no installer or release channel is available.".into());
             }
             match installer::run_installer(
                 Some(crate::installer_update::requested_installer_channel(None)),

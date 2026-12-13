@@ -1,6 +1,6 @@
 # Public Streamable HTTP MCP
 
-Use this path for a public remote MCP endpoint that does not require a Prime Env Harness
+Use this path for a public remote MCP endpoint that does not require a Orion Lab
 connection. Exa's public endpoint is the main example:
 
 ```python
@@ -43,7 +43,7 @@ async def public_mcp_request(url, method, params=None, request_headers=None):
         "params": {
             "protocolVersion": "2025-03-26",
             "capabilities": {},
-            "clientInfo": {"name": "prime-env", "version": "1"},
+            "clientInfo": {"name": "orion-lab", "version": "1"},
         },
     }
 
@@ -114,8 +114,8 @@ exa_pages = await public_mcp_request(
 )
 ```
 
-Do not interpret an empty Prime Env Harness MCP connection list as an Exa failure. The
-native `mcp` module lists Prime Env Harness-managed connections; Exa is called directly.
+Do not interpret an empty Orion Lab MCP connection list as an Exa failure. The
+native `mcp` module lists Orion Lab-managed connections; Exa is called directly.
 
 ## Exa authentication and limits
 

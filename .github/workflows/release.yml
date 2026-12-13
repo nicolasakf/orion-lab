@@ -1,7 +1,7 @@
-# Release pipeline for Prime Env Harness.
+# Release pipeline for Orion Lab.
 #
 # Pushing a version tag (vX.Y.Z, or vX.Y.Z-rc.1 for a prerelease) builds the
-# prime-env-harness binary for four platforms, packages each into an
+# orion-lab binary for four platforms, packages each into an
 # exe-adjacent tarball (scripts/package_env_release.py), smoke-tests the
 # extracted payload, and attaches the tarballs plus SHA256SUMS to a GitHub
 # Release. The tag must match the workspace version in Cargo.toml.
@@ -82,11 +82,11 @@ jobs:
           # The glibc235 marker scopes the cache to the Ubuntu 22.04 baseline.
           key: ${{ matrix.target }}-glibc235
       - name: Build (release, locked)
-        run: cargo build --release --locked --target ${{ matrix.target }} -j 4 -p pa-cli --bin prime-env-harness
+        run: cargo build --release --locked --target ${{ matrix.target }} -j 4 -p pa-cli --bin orion-lab
       - name: "GLIBC baseline gate: no symbols above GLIBC_2.35 (Ubuntu 22.04)"
         run: |
           set -euo pipefail
-          bin="target/${{ matrix.target }}/release/prime-env-harness"
+          bin="target/${{ matrix.target }}/release/orion-lab"
           syms="$(objdump -T "${bin}" | grep -o 'GLIBC_[0-9.]*' || true)"
           if [ -z "${syms}" ]; then
             echo "::error::could not inspect ${bin} with objdump"
@@ -102,7 +102,7 @@ jobs:
       - name: Package
         run: |
           python3 scripts/package_env_release.py \
-            --binary "target/${{ matrix.target }}/release/prime-env-harness" \
+            --binary "target/${{ matrix.target }}/release/orion-lab" \
             --platform "${{ matrix.platform }}" \
             --out-dir dist
       - name: Smoke-test the extracted payload
@@ -110,9 +110,9 @@ jobs:
           set -euo pipefail
           version="${GITHUB_REF_NAME#v}"
           scratch="$(mktemp -d)"
-          tar -xzf "dist/prime-env-harness-${version}-${{ matrix.platform }}.tar.gz" -C "${scratch}"
+          tar -xzf "dist/orion-lab-${version}-${{ matrix.platform }}.tar.gz" -C "${scratch}"
           cd "${scratch}"
-          "prime-env-harness-${version}-${{ matrix.platform }}/prime-env-harness" --version
+          "orion-lab-${version}-${{ matrix.platform }}/orion-lab" --version
       - name: Upload artifacts
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
@@ -162,11 +162,11 @@ jobs:
         with:
           key: ${{ matrix.target }}
       - name: Build (release, locked)
-        run: cargo build --release --locked --target ${{ matrix.target }} -j 4 -p pa-cli --bin prime-env-harness
+        run: cargo build --release --locked --target ${{ matrix.target }} -j 4 -p pa-cli --bin orion-lab
       - name: Package
         run: |
           python3 scripts/package_env_release.py \
-            --binary "target/${{ matrix.target }}/release/prime-env-harness" \
+            --binary "target/${{ matrix.target }}/release/orion-lab" \
             --platform "${{ matrix.platform }}" \
             --out-dir dist
       - name: Smoke-test the extracted payload
@@ -174,9 +174,9 @@ jobs:
           set -euo pipefail
           version="${GITHUB_REF_NAME#v}"
           scratch="$(mktemp -d)"
-          tar -xzf "dist/prime-env-harness-${version}-${{ matrix.platform }}.tar.gz" -C "${scratch}"
+          tar -xzf "dist/orion-lab-${version}-${{ matrix.platform }}.tar.gz" -C "${scratch}"
           cd "${scratch}"
-          "prime-env-harness-${version}-${{ matrix.platform }}/prime-env-harness" --version
+          "orion-lab-${version}-${{ matrix.platform }}/orion-lab" --version
       - name: Upload artifacts
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
@@ -224,7 +224,7 @@ jobs:
           fi
           gh release create "${GITHUB_REF_NAME}" \
             --repo "${GITHUB_REPOSITORY}" \
-            --title "Prime Env Harness ${GITHUB_REF_NAME}" \
+            --title "Orion Lab ${GITHUB_REF_NAME}" \
             --notes-file notes.md \
             "${flags[@]}" \
             dist/*.tar.gz dist/SHA256SUMS

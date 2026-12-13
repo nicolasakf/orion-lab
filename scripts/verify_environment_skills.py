@@ -16,8 +16,8 @@ import xml.etree.ElementTree as ET
 def verify(binary: Path, launch: Path, data: Path, package: Path | None) -> None:
     environment = dict(os.environ)
     for name in (
-        "PI_PACKAGE_DIR", "PI_CODING_AGENT_DIR", "PRIME_ENV_HARNESS_DATA_DIR",
-        "PRIME_ENV_HARNESS_APP", "PRIME_AGENT_INTERNAL_DAEMON_WORKER",
+        "PI_PACKAGE_DIR", "PI_CODING_AGENT_DIR", "ORION_LAB_DATA_DIR",
+        "ORION_LAB_APP", "PRIME_AGENT_INTERNAL_DAEMON_WORKER",
     ):
         environment.pop(name, None)
     environment["HOME"] = str(launch.parent / "home")
@@ -63,7 +63,7 @@ def verify(binary: Path, launch: Path, data: Path, package: Path | None) -> None
 def main() -> None:
     checkout = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--binary", type=Path, default=checkout / "target/debug/prime-env-harness")
+    parser.add_argument("--binary", type=Path, default=checkout / "target/debug/orion-lab")
     arguments = parser.parse_args()
     binary = arguments.binary.resolve(strict=True)
     with tempfile.TemporaryDirectory(prefix="environment-skills-") as scratch:

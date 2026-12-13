@@ -567,7 +567,7 @@ fn bundled_skills_match_the_ts_packaged_set() {
     );
     assert_eq!(
         mcp_skill.description,
-        "Use external MCP services through Prime Env Harness connections, or call public remote MCP servers directly over Streamable HTTP. Exa's public MCP is the web-research fallback when `websearch` (Brave) fails; respect its anonymous rate limits.",
+        "Use external MCP services through Orion Lab connections, or call public remote MCP servers directly over Streamable HTTP. Exa's public MCP is the web-research fallback when `websearch` (Brave) fails; respect its anonymous rate limits.",
     );
 }
 

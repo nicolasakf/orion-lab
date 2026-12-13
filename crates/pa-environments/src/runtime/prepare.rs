@@ -119,7 +119,7 @@ impl EnvironmentManager {
                     .args(["--workdir", "/definition"]);
                 command.args([
                     "--name",
-                    &format!("prime-env-prepare-{}", Uuid::new_v4()),
+                    &format!("orion-lab-prepare-{}", Uuid::new_v4()),
                     "--cpus",
                     &policy.cpus.to_string(),
                     "--memory",
@@ -186,7 +186,7 @@ impl EnvironmentManager {
                     EnvironmentLanguage::Python => PYTHON_IMAGE,
                     EnvironmentLanguage::TypeScript => NODE_IMAGE,
                 };
-                let name = format!("prime-env-checks-{}", Uuid::new_v4());
+                let name = format!("orion-lab-checks-{}", Uuid::new_v4());
                 let mut command = docker_command(image, source, scratch, policy, &name)?;
                 command
                     .arg(match language {

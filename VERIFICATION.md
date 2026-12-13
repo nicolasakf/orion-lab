@@ -126,7 +126,7 @@ and wire identifiers. Preserved compatibility identifiers include PI_PACKAGE_DIR
 PI_REQUEST_TIMING, ai.primeintellect namespaces and prime-inference provider IDs.
 No unrelated branding sweep was performed.
 
-Checkout: `nicolasakf/prime-env-harness`, branch
+Checkout: `nicolasakf/orion-lab`, branch
 `codex/prime-environment-harness`, upstream baseline
 `3358e0016bce7cf34a195af58bbd91a26e17d694`. Changes are uncommitted.
 
@@ -169,7 +169,7 @@ No live providers or paid tokens were used. Model tests use Prime's faux provide
   compiler was used read-only; that checkout was not changed.
 - `make deny`: dependency advisories and licenses pass.
 - `cargo build --workspace --release`: the production workspace builds on macOS.
-- Fork help and manual-update guidance identify `prime-env-harness`, its isolated
+- Fork help and manual-update guidance identify `orion-lab`, its isolated
   data directory, `/env` commands, and independent Python/Docker selections.
 
 Vendored crossterm emits six existing compiler warnings about configuration,
@@ -281,7 +281,7 @@ CARGO_BUILD_JOBS=2 make check passed formatting, then stopped at the untouched
 macOS cast_lossless lint in crates/pa-cli/tests/kitty_verdict_time_e2e.rs:739.
 Workspace tests and release-build stages were not reached. Scoped daemon lint
 (cargo clippy -j 2 -p pa-daemon --lib --tests -- -D warnings) passed. The debug
-binary rebuild passed (cargo build -j 2 -p pa-cli --bin prime-env-harness).
+binary rebuild passed (cargo build -j 2 -p pa-cli --bin orion-lab).
 Live instances have not been resumed or restarted by the builder; deployment
 requires user controls. Existing vendored crossterm warnings remain unchanged.
 

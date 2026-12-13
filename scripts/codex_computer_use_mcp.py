@@ -24,7 +24,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 DESKTOP_CODEX = Path("/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex")
 APPROVAL_DIALOG = """
 on run argv
-    set decision to display dialog (item 1 of argv) with title "Prime Env Harness — Codex Computer Use" ¬
+    set decision to display dialog (item 1 of argv) with title "Orion Lab — Codex Computer Use" ¬
         buttons {"Decline", "Allow for this session"} default button "Decline" ¬
         cancel button "Decline" giving up after 20 with icon caution
     if gave up of decision then return "Decline"
@@ -73,7 +73,7 @@ TOOLS = {
     "list_apps": (ToolArguments, "List native macOS apps and their bundle IDs."),
     "open_app": (OpenApp, "Select a native app and read its accessibility tree. Use the other tools on this MCP server to interact with the selected app."),
     "get_state": (GetState, "Read the selected app's accessibility tree. Refresh it after input before using element indices."),
-    "screenshot": (ToolArguments, "Capture the selected app as MCP image blocks. In Prime Env, base64-decode each block's data into a temporary file and call attach_image to see it. Do not print the encoded data."),
+    "screenshot": (ToolArguments, "Capture the selected app as MCP image blocks. In Orion Lab, base64-decode each block's data into a temporary file and call attach_image to see it. Do not print the encoded data."),
     "click": (Click, "Click an element or coordinates in the selected app."),
     "press_key": (PressKey, "Press one key or chord in the selected app."),
     "type_text": (TypeText, "Type text into the focused control of the selected app."),
@@ -218,7 +218,7 @@ class CodexSession:
             limit=16 * 1024 * 1024, start_new_session=True,
         )
         await self.request("initialize", {
-            "clientInfo": {"name": "prime_env_harness", "title": "Prime Env Harness", "version": "0.1.0"},
+            "clientInfo": {"name": "orion_lab", "title": "Orion Lab", "version": "0.1.0"},
             "capabilities": {"experimentalApi": True},
         })
         await self.send({"method": "initialized"})

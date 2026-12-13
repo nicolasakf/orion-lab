@@ -233,7 +233,7 @@ async fn an_idle_chat_notifies_through_a_client_only_after_person_sent_work() {
 
     let notice = json!({
         "type": "idle_notification",
-        "title": "Prime Env Harness chat in poker",
+        "title": "Orion Lab chat in poker",
         "body": "Waiting for your review or reply",
     });
     assert_eq!(

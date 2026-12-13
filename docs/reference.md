@@ -1,6 +1,6 @@
-# Prime Env Harness reference
+# Orion Lab reference
 
-Prime Env Harness started from [Prime Agent](https://github.com/PrimeIntellect-ai/prime-agent)
+Orion Lab started from [Prime Agent](https://github.com/PrimeIntellect-ai/prime-agent)
 and is now an independent project; compatibility with Prime Agent is not a goal.
 Its purpose is building environments, running evaluations, and creating benchmarks. It
 does not implement RL or fine-tuning, though environments and run records can be adapted
@@ -11,8 +11,8 @@ Authoring references and a complete relay example ship inside the environment
 skills, independently of the launch directory. Ready-made environments are in
 [examples/](../examples/README.md).
 
-Run `cargo run -p pa-cli --bin prime-env-harness -- --data-dir <directory>`.
-The default directory is `~/.prime-env-harness`. Its daemon, worker descriptors,
+Run `cargo run -p pa-cli --bin orion-lab -- --data-dir <directory>`.
+The default directory is `~/.orion-lab`. Its daemon, worker descriptors,
 locks, credentials, settings, sessions, definitions, and instances are independent
 of any Prime Agent installation. The inherited `prime-agent` binary still builds from this
 workspace but is not a supported product.
@@ -34,7 +34,7 @@ for it.
 From this checkout, launch with:
 
 ```sh
-cargo run -p pa-cli --bin prime-env-harness
+cargo run -p pa-cli --bin orion-lab
 ```
 
 Edit the code, exit the app, and rerun the command. Cargo rebuilds automatically;
@@ -48,7 +48,7 @@ Avoid repeating its individual gates separately. Use
 require `make deny`; environment verification requirements remain in
 [AGENTS.md](AGENTS.md). Documentation-only edits need diff and whitespace review.
 
-Updates: source repository `nicolasakf/prime-env-harness`, manual Cargo builds.
+Updates: source repository `nicolasakf/orion-lab`, manual Cargo builds.
 The inherited Prime Agent installers are disabled in this application until a
 release channel is provisioned.
 
@@ -140,7 +140,7 @@ Dependency preparation is a separate network-enabled step. Images use non-root
 users, no capabilities, a read-only filesystem, two CPUs, and 1 GiB by default.
 Policy JSON accepts networking, explicit mounts, named secrets, integrations,
 call/preparation timeouts, CPUs, and memory. Secrets resolve from
-`PRIME_ENV_SECRET_<name>` on the host; provider credentials are never inherited.
+`ORION_LAB_SECRET_<name>` on the host; provider credentials are never inherited.
 
 Trusted integrations are defined in `<data-dir>/environment-integrations.json`, outside
 generated definitions. Each entry specifies an absolute executable, arguments,
@@ -148,7 +148,7 @@ input/output JSON schemas, and optional named-secret mappings. The executable
 receives one JSON request on stdin and returns one JSON value on stdout. Grant
 its name with `"integrations":["lookup"]` in the instance policy. The host binds
 the participant and instance; environment-supplied identity cannot override them.
-Adapter secrets resolve from `PRIME_ENV_INTEGRATION_SECRET_<name>` and remain on
+Adapter secrets resolve from `ORION_LAB_INTEGRATION_SECRET_<name>` and remain on
 the host. Direct actions and participant Python use the same dispatcher.
 
 Definitions are immutable content-addressed versions. Instances pin a version

@@ -25,7 +25,7 @@ changelog.
 
 Keep new environments out of the repository's `examples/` folder. Draft them in
 the draft path `create_environment` returns and save them with `save_environment`,
-so they live under `~/.prime-env-harness`. Add or copy an environment into
+so they live under `~/.orion-lab`. Add or copy an environment into
 `examples/` only when the user explicitly asks for that.
 
 Read [the authoring contract](references/contract.md) when implementing the

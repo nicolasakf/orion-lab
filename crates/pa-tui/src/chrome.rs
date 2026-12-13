@@ -10,18 +10,18 @@ use serde_json::Value;
 
 use crate::theme::{Theme, ThemeBg, ThemeColor};
 
-/// The 7-row brand butterfly (TS `PRIME_COMPACT_BUTTERFLY_LOGO`), 22 columns.
-const BUTTERFLY: [&str; 7] = [
-    "                 ▗▄▄█▀",
-    "   ███▄       ▗▄███▀",
-    "  ▗█▛▐█▙   ▗▄█▀▗█▀",
-    " ▗█▛ ▟██▙▄██▛ ▟▛",
-    " ▗▟▌ ▐███▛▘▗▄█▖",
-    "▟███▄  ▄▄▟███▀",
-    "▜█▛▀▘  ▜█▛▀▘",
+/// The 7-row Orion white logomark, 15 columns.
+const ORION_LOGO: [&str; 7] = [
+    "      ▗█████▛",
+    "      ▀▀▀▀▀████",
+    "  ▟██▛    ▗███▘",
+    " ▐██▛     ▟██▌",
+    "▗███▘    ▟██▛",
+    "████▄▄▄▄▄",
+    "  ▟█████▘",
 ];
 
-/// Tones of the stacked butterfly layers, front to back: the front copy in
+/// Tones of the stacked logo layers, front to back: the front copy in
 /// the text tone, each copy behind it one step closer to the background.
 const LOGO_LAYER_TONES: [ThemeColor; 4] = [
     ThemeColor::Text,
@@ -30,18 +30,18 @@ const LOGO_LAYER_TONES: [ThemeColor; 4] = [
     ThemeColor::BorderMuted,
 ];
 
-/// Rows and columns of the logo: the butterfly plus one column per layer
+/// Rows and columns of the logo: the mark plus one column per layer
 /// behind it.
-pub(crate) const LOGO_ROWS: usize = BUTTERFLY.len();
-pub(crate) const LOGO_COLS: usize = 22 + LOGO_LAYER_TONES.len() - 1;
+pub(crate) const LOGO_ROWS: usize = ORION_LOGO.len();
+pub(crate) const LOGO_COLS: usize = 15 + LOGO_LAYER_TONES.len() - 1;
 
-/// The logo as themed cells: copies of the butterfly stacked one column
+/// The logo as themed cells: copies of the Orion mark stacked one column
 /// apart, fading from the text tone at the front toward the background.
 /// Back layers are drawn first so each nearer copy covers the one behind.
 pub(crate) fn logo_cells() -> Vec<Vec<(char, ThemeColor)>> {
     let mut grid = vec![vec![(' ', ThemeColor::Text); LOGO_COLS]; LOGO_ROWS];
     for (depth, tone) in LOGO_LAYER_TONES.iter().enumerate().rev() {
-        for (row, line) in BUTTERFLY.iter().enumerate() {
+        for (row, line) in ORION_LOGO.iter().enumerate() {
             for (col, ch) in line.chars().enumerate() {
                 if ch != ' ' {
                     grid[row][col + depth] = (ch, *tone);
@@ -74,7 +74,7 @@ fn truncate_to_width(value: &str, max_width: usize, ellipsis: &str) -> String {
 /// Where a session runs; drives labels that depend on persistence.
 #[derive(Debug, Clone, Default)]
 pub struct ChromeState {
-    /// Product version shown in the splash (`prime env harness vX`).
+    /// Product version shown in the splash (`orion lab vX`).
     pub version: String,
     /// Session working directory (splash `cwd` line; `~`-compressed).
     pub cwd: String,
@@ -371,7 +371,7 @@ pub fn render_top_bar(state: &ChromeState, theme: &Theme, width: usize) -> Line 
     line
 }
 
-/// The brand splash: butterfly logo beside the version/model/cwd metadata
+/// The brand splash: Orion logo beside the version/model/cwd metadata
 /// (TS `BrandSplashHeader`; `topPadding` is always on in the chat header).
 #[must_use]
 pub fn render_splash(state: &ChromeState, theme: &Theme, width: usize) -> Vec<Line> {
@@ -395,7 +395,7 @@ pub fn render_splash(state: &ChromeState, theme: &Theme, width: usize) -> Vec<Li
     let text = theme.fg_style(ThemeColor::Text);
     let muted = theme.fg_style(ThemeColor::Muted);
     let dim = theme.fg_style(ThemeColor::Dim);
-    let title = "prime env harness";
+    let title = "orion lab";
     let version = format!("v{}", state.version);
     let mut meta_lines: Vec<Line> = Vec::new();
     if str_width(&format!("{title} {version}")) <= meta_width {

@@ -1,6 +1,6 @@
 # Code of conduct
 
-We want Prime Env Harness to be a place where people can ask questions, share
+We want Orion Lab to be a place where people can ask questions, share
 environments, and disagree about design without being treated badly.
 
 ## Expected behavior

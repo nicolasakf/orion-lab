@@ -62,7 +62,7 @@ fn an_unattached_idle_chat_notifies_every_connected_client() {
         notice,
         serde_json::json!({
             "type": "idle_notification",
-            "title": "Prime Env Harness chat in project",
+            "title": "Orion Lab chat in project",
             "body": "Waiting for your review or reply",
         })
     );

@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Prime Env Harness are listed here. The release workflow
+All notable changes to Orion Lab are listed here. The release workflow
 publishes the section matching a tag as that release's notes, so every tagged
 version needs a `## <version> - <date>` heading.
 

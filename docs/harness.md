@@ -1,4 +1,4 @@
-# Prime Env Harness: current behavior
+# Orion Lab: current behavior
 
 This guide describes the implementation in this repository as of 2026-10-10,
 including environment-controlled attention, N-seat runs, and terminal forms.
@@ -25,44 +25,44 @@ outstanding merge-gate blockers.
 
 ## Launch and builder skill availability
 
-Prime Env Harness is the `prime-env-harness` application. It started from
+Orion Lab is the `orion-lab` application. It started from
 [Prime Agent](https://github.com/PrimeIntellect-ai/prime-agent) and is now an
 independent project with no compatibility requirement. The inherited
 `prime-agent` binary still builds from this workspace but is not a supported product.
 The environment app has its own daemon, settings, credentials, history,
-environment store, and worker descriptors under `~/.prime-env-harness` by default.
+environment store, and worker descriptors under `~/.orion-lab` by default.
 
 From the repository root:
 
 ```sh
-cargo run -p pa-cli --bin prime-env-harness
+cargo run -p pa-cli --bin orion-lab
 ```
 
 After building, launch the binary from another directory:
 
 ```sh
 cd ~
-/absolute/path/to/prime-env-harness/target/debug/prime-env-harness
+/absolute/path/to/orion-lab/target/debug/orion-lab
 ```
 
 Cargo can build and launch from another directory without changing the agent's cwd:
 
 ```sh
 cd ~
-cargo run --manifest-path /absolute/path/to/prime-env-harness/Cargo.toml -p pa-cli --bin prime-env-harness
+cargo run --manifest-path /absolute/path/to/orion-lab/Cargo.toml -p pa-cli --bin orion-lab
 ```
 
-Use `--data-dir /absolute/path/to/data` or `PRIME_ENV_HARNESS_DATA_DIR` to choose
+Use `--data-dir /absolute/path/to/data` or `ORION_LAB_DATA_DIR` to choose
 another root; the command-line flag wins. The app canonicalizes the root, sets
 owner-only permissions on Unix, and keeps its session directory and daemon
 socket inside it. The root cannot be the home directory itself or an ordinary
 Prime data directory under `~/.prime`. Launch directory and data directory are
-different: launching from home with storage in `~/.prime-env-harness` is supported.
+different: launching from home with storage in `~/.orion-lab` is supported.
 
 Run `/login` in the builder to configure a provider and `/model` to select a
 model. Local environment workers need Node 22.20+ for TypeScript or Python 3.10+
 with venv support for Python. Docker needs a running daemon and permission to
-prepare images. `PRIME_ENV_PYTHON` can select the local environment Python
+prepare images. `ORION_LAB_PYTHON` can select the local environment Python
 executable; otherwise the runner probes supported Python commands. The builder
 REPL has its own Prime Agent runtime and skill
 bootstrap, independently of participant Python capability.
@@ -106,7 +106,7 @@ can change the inventory. The harness respects those settings.
 Inspect the effective prompt without a provider call:
 
 ```sh
-/absolute/path/to/prime-env-harness --data-dir /tmp/harness-prompt-check prompt --json
+/absolute/path/to/orion-lab --data-dir /tmp/harness-prompt-check prompt --json
 ```
 
 Expect `harness-purpose` and `skills-inventory` segments, with `env-harness` and
@@ -203,11 +203,11 @@ stdio MCP server for builder sessions. In the ChatGPT desktop app, enable
 Recording access when prompted, and open a local Codex chat. The bridge uses
 the Codex executable bundled with the app by default.
 
-From the repository root, set up the bridge and register it with Prime Env Harness:
+From the repository root, set up the bridge and register it with Orion Lab:
 
 ```sh
 uv sync --locked --project prime-agent-runtime
-prime-env-harness mcp add codex-computer-use -- \
+orion-lab mcp add codex-computer-use -- \
   "$PWD/prime-agent-runtime/.venv/bin/python" \
   "$PWD/scripts/codex_computer_use_mcp.py"
 ```
@@ -658,7 +658,7 @@ bounds. Dependency preparation is a separate network-enabled step. Explicit
 mounts/grants expand access; store/configuration cannot be mounted into participants.
 
 Provider credentials remain on the host. Worker secrets resolve from
-`PRIME_ENV_SECRET_<name>` and only granted names reach workers. Never put
+`ORION_LAB_SECRET_<name>` and only granted names reach workers. Never put
 credential values in generated source/manifests.
 
 ### Participant tools and Python
@@ -697,7 +697,7 @@ participant identity, and executes the configured program with one JSON stdin
 request. It validates the returned JSON stdout value. Generated code chooses an
 allowed adapter name, never a command or caller identity.
 
-Adapter secrets resolve from `PRIME_ENV_INTEGRATION_SECRET_<name>` on the host;
+Adapter secrets resolve from `ORION_LAB_INTEGRATION_SECRET_<name>` on the host;
 provider variables are not inherited. A dispatched adapter with uncertain
 completion needs inspection of external receipts before recovery.
 
@@ -1048,7 +1048,7 @@ page (the human's seat at a table, the public perspective for a spectator) while
 run is running, paused or stalled. Selecting an ended run (stopped or finished) in the
 runs panel opens its replay together with the saved transcript; the daemon exports the
 replay with the viewer tool when it is missing or a saved viewer is newer than the
-export, so that step needs Python 3.10+ (`PRIME_ENV_PYTHON` selects it). A run needing
+export, so that step needs Python 3.10+ (`ORION_LAB_PYTHON` selects it). A run needing
 recovery has no replay. A definition without a saved viewer listing the run's version
 opens nothing, and the readiness result's `viewer` field says why. The builder's
 `/env view <instance-id>` opens the replay of an ended run the same way.
@@ -1058,7 +1058,7 @@ opens nothing, and the readiness result's `viewer` field says why. The builder's
 
 The builder edits environments, never the harness: not harness code, prompt
 layers, skills, or the SDK and runner copies inside a draft. The rule is in the
-builder prompt, so it holds when Prime Env Harness runs outside its own checkout and
+builder prompt, so it holds when Orion Lab runs outside its own checkout and
 `AGENTS.md` is out of reach. When the builder diagnoses a problem that would
 affect any environment, it records a recommendation instead of changing anything,
 and tells the user where.

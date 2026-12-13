@@ -879,7 +879,7 @@ impl SessionUi {
             .await
             .map_err(|_| {
                 anyhow!(
-                    "timed out after {UI_REQUEST_TIMEOUT_MS}ms waiting for the Prime Env Harness daemon response"
+                    "timed out after {UI_REQUEST_TIMEOUT_MS}ms waiting for the Orion Lab daemon response"
                 )
             })
             .and_then(std::convert::identity);

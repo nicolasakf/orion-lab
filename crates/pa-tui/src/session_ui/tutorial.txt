@@ -1,4 +1,4 @@
-Welcome to Prime Env Harness
+Welcome to Orion Lab
 
 Build an environment, then enter it to interact alongside an AI agent.
 

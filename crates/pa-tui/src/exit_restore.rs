@@ -163,7 +163,7 @@ fn report_cooked_repair() -> std::io::Result<()> {
         use std::io::Write;
         writeln!(
             std::io::stderr(),
-            "Prime Env Harness: repaired a raw terminal left by a previous run."
+            "Orion Lab: repaired a raw terminal left by a previous run."
         )
     } else {
         Ok(())

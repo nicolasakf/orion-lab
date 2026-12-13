@@ -232,18 +232,18 @@
       },
       "builtIn": true
     },
-    "prime-env-harness": {
-      "id": "prime-env-harness",
-      "userPath": "~/.prime-env-harness/skills",
+    "orion-lab": {
+      "id": "orion-lab",
+      "userPath": "~/.orion-lab/skills",
       "projectPath": ".agents/skills",
       "userRules": [
         {
           "source": "AGENTS.md",
-          "target": "~/.prime-env-harness/AGENTS.md"
+          "target": "~/.orion-lab/AGENTS.md"
         },
         {
           "source": "MEMORY.md",
-          "target": "~/.prime-env-harness/MEMORY.md"
+          "target": "~/.orion-lab/MEMORY.md"
         }
       ],
       "syncSkills": false,

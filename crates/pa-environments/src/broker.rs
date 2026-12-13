@@ -78,7 +78,7 @@ pub fn command_integrations(config: &Path, deadline: Duration) -> Result<HostCal
                 crate::store::component(reference)?;
                 command.env(
                     variable,
-                    std::env::var(format!("PRIME_ENV_INTEGRATION_SECRET_{reference}"))
+                    std::env::var(format!("ORION_LAB_INTEGRATION_SECRET_{reference}"))
                         .with_context(|| {
                             format!("integration secret {reference} is unavailable")
                         })?,

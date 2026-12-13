@@ -1,7 +1,7 @@
 # AGENTS.md
 
-Development rules for Prime Env Harness (Rust) on nicolasakf/prime-env-harness, branch `main`.
-Prime Env Harness started from Prime Agent (PrimeIntellect-ai/prime-agent) and is now an independent project; see "Relationship to Prime Agent" below.
+Development rules for Orion Lab (Rust) on nicolasakf/orion-lab, branch `main`.
+Orion Lab started from Prime Agent (PrimeIntellect-ai/prime-agent) and is now an independent project; see "Relationship to Prime Agent" below.
 Every contributor (human or agent) must read this before working on this repo.
 
 ## Environment vs harness (read before planning any change)
@@ -11,7 +11,7 @@ edit anything, decide which layer the change is for and say so in your plan.
 
 - **Environment**: one specific environment's content: its definition, rules, actions,
   views, prompts, policy, seat/role behavior, data, and its tests. It lives only in that
-  environment's own files: the definition under `~/.prime-env-harness/environments/`
+  environment's own files: the definition under `~/.orion-lab/environments/`
   (user data, never in this repo), and in-repo only its fixture directory
   `crates/pa-environments/fixtures/<env>/`, its shipped example under `examples/<env>/`,
   plus its dedicated test file in
@@ -44,15 +44,15 @@ Rules:
 
 ## Repository
 
-- The repo is nicolasakf/prime-env-harness; development happens on the `main` branch.
+- The repo is nicolasakf/orion-lab; development happens on the `main` branch.
 - PRs go to this repo with base `main`:
-  `gh pr create --repo nicolasakf/prime-env-harness --base main`.
+  `gh pr create --repo nicolasakf/orion-lab --base main`.
 - CI: `ci.yml` (fmt, clippy, sharded tests) and `environments.yml` (Docker integration, dependency
   audit) on `main` pushes and PRs; `release.yml` on version tags.
 
 ## Relationship to Prime Agent
 
-- Prime Env Harness is an independent project. It started from Prime Agent's Rust workspace
+- Orion Lab is an independent project. It started from Prime Agent's Rust workspace
   (revision `3358e0016bce7cf34a195af58bbd91a26e17d694`) and no longer tracks it.
 - We owe Prime Agent and Prime Intellect credit (README, LICENSE, citation) but not
   compatibility: no TypeScript-parity gate, no obligation to keep upstream's contracts,
@@ -63,7 +63,7 @@ Rules:
   upstream commit in the commit message.
 - Inherited behavior is ours to change. Do it deliberately: describe the change in the PR,
   and keep the inherited surface contract below accurate rather than treating it as frozen.
-- Do not edit or depend on a Prime Agent checkout or installation. Prime Env Harness state, updates,
+- Do not edit or depend on a Prime Agent checkout or installation. Orion Lab state, updates,
   and release channels are separate from Prime Agent's.
 
 ## Style and structure
@@ -131,7 +131,7 @@ Rules:
 - During iteration, run focused tests for the changed behavior and scoped clippy when
   needed. Use `cargo check -p <crate>` for a quick compile check. Broaden validation
   when the change affects other crates or a failure reveals a wider concern.
-- Launch the development app with `cargo run -p pa-cli --bin prime-env-harness`.
+- Launch the development app with `cargo run -p pa-cli --bin orion-lab`.
   Edit, exit the app, and rerun that command; Cargo rebuilds changed code automatically.
   Use the debug build for routine manual checks. Release builds belong to final
   validation or work that specifically requires optimized performance.
@@ -146,6 +146,35 @@ Rules:
 - Documentation-only changes need a diff and whitespace review, without Rust
   compilation or tests. Report failed or unavailable gates accurately; focused
   checks do not replace the merge requirements.
+
+## Daemon restart notice
+
+- At the end of any task that changes files under `crates/`, `Cargo.toml`, or
+  `Cargo.lock`, tell the user whether the running daemon must be restarted for
+  the change to take effect. Skip this for documentation-only, `.agents/`, and
+  test-only changes.
+- The daemon is a long-lived supervisor with one worker process per active
+  session. Rebuilding does not replace a running daemon: on launch, the client
+  replaces it only when `DAEMON_PROTOCOL_VERSION` or `DAEMON_SCHEMA_ID` changes
+  (`crates/pa-types/src/daemon/mod.rs`). A stale idle daemon is replaced
+  automatically; a busy daemon may refuse and ask for `shutdown --force`.
+  Never restart or kill it yourself because the user may have active sessions.
+- Classify changed code when deciding whether a restart is needed:
+
+  | Changed code | Restart guidance |
+  | --- | --- |
+  | `pa-tui`, `pa-cli` flags, commands, or print mode | No; the client process is relaunched. |
+  | `pa-daemon` supervisor, routing, `protocol.rs`, or the `/env` daemon extension | Yes; the supervisor has the old code loaded. |
+  | `pa-core` engine/tools/prompts, `pa-environments`, or `pa-daemon` worker code | Yes for existing sessions; their workers keep the old code. Recommend a restart to be certain. |
+  | `pa-types` wire types, or a bumped protocol/schema constant | The client handles it when the daemon is idle; restart if it refuses as busy. |
+  | `Cargo.toml` or `Cargo.lock` | Apply the guidance for the crates affected. |
+
+  When changes span rows, report the strictest guidance. End the final response
+  with one line stating whether a restart is needed and why. If one is needed,
+  include `cargo run -p pa-cli --bin orion-lab -- shutdown --force` in
+  its own code block, then explain that `shutdown --force` stops every session
+  worker and can lose unsaved in-flight work; plain `shutdown` asks for
+  confirmation first. Relaunch with `cargo run -p pa-cli --bin orion-lab`.
 
 ## Merge gates
 
@@ -176,12 +205,12 @@ seam emits it from day one. Telemetry properties never carry prompt, session, or
 
 ## Branding
 
-The product is Prime Env Harness, an independent project that began from Prime Agent. The README, license, and citation acknowledge
+The product is Orion Lab, an independent project that began from Prime Agent. The README, license, and citation acknowledge
 Prime Agent and Prime Intellect on purpose; keep those. Elsewhere, scrub "pi"/"pi-mono"/"pi-ai"/
 "Prime Intellect"-style naming from all user-visible surfaces (docs, READMEs,
 CLI help text, error messages, splash/onboarding strings, keybinding hints, TUI
 labels, and code comments that quote user-facing strings); brand everything
-Prime Env Harness. Audit with a repo-wide grep and classify every hit (user-visible
+Orion Lab. Audit with a repo-wide grep and classify every hit (user-visible
 vs wire-internal vs comment) before scrubbing, and list the preserved wire
 identifiers in the PR body so the reviewer can verify none were wrongly scrubbed.
 
@@ -191,13 +220,13 @@ EXCEPTION: inherited protocol identifiers (e.g. the PI_PACKAGE_DIR env var, sett
 
 ## Inherited surface contract
 
-This is the behavior inherited from Prime Agent that Prime Env Harness currently ships. It is not
+This is the behavior inherited from Prime Agent that Orion Lab currently ships. It is not
 frozen by upstream; change it deliberately, say so in the PR, and update this list.
 
 - Tools exposed to the model: `bash`, `edit`, `ipython` (internal helpers: `rename`, `stdout`).
 - RLM kernel API in the persistent Python REPL: `rlm.spawn/find_models/collect/list_subagents/delete_subagent/create_session/progress_note`, `rlm.harness` CRUD, `agent_message.send`, `agent_observe`, `compact`, `goal`, `refine`, `attach_image`, skills (markdown + Python) per the skill contract in the base system prompt.
 - System prompt structure: layered — cache-stable static layer files (core harness description with the full API surface, mandatory usage rules, opinionated guidelines, per-model map) followed by one dynamic tail (packages, project context, skills inventory, MCP servers, environment, session role); the harness digest stays a separate `[harness-digest]` user message. `prime-agent prompt` dumps the assembled prompt with its layer breakdown.
-- CLI shape: the inherited `prime-agent` binary's commands and flags, and headless modes (RPC/daemon/session-worker); `prime-env-harness` is the product binary.
+- CLI shape: the inherited `prime-agent` binary's commands and flags, and headless modes (RPC/daemon/session-worker); `orion-lab` is the product binary.
 
 ## Crates
 
@@ -235,12 +264,12 @@ Layering rules:
 - Cursor Bugbot's PR review rules (`.cursor/BUGBOT.md`) mirror the standards in this file - update both whenever either changes.
 # Project scope
 
-This repository is `nicolasakf/prime-env-harness`, an independent project that began from Prime Agent's
+This repository is `nicolasakf/orion-lab`, an independent project that began from Prime Agent's
 Rust workspace (starting revision `3358e0016bce7cf34a195af58bbd91a26e17d694`). The environment application uses
-`prime-env-harness` and `~/.prime-env-harness`; never edit sibling checkouts.
+`orion-lab` and `~/.orion-lab`; never edit sibling checkouts.
 Prime Agent compatibility is not a goal: there is no TypeScript-parity requirement, and the inherited
 builder behavior may change deliberately (see "Relationship to Prime Agent"). The environment contract,
-participant profile, daemon extension, and `/env` UI are Prime Env Harness's own surfaces. Docker is optional,
+participant profile, daemon extension, and `/env` UI are Orion Lab's own surfaces. Docker is optional,
 including for participant Python.
 Product purpose: building environments, running evaluations, and creating benchmarks. Training
 (RL, fine-tuning) is out of scope; environments and run records may be adapted for use with

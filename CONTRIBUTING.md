@@ -1,8 +1,8 @@
-# Contributing to Prime Env Harness
+# Contributing to Orion Lab
 
-Thanks for helping. Prime Env Harness builds, runs, and evaluates environments
+Thanks for helping. Orion Lab builds, runs, and evaluates environments
 for humans and AI models. Issues and pull requests belong in this repository
-(`nicolasakf/Prime-Env-Harness`), not in Prime Agent's.
+(`nicolasakf/orion-lab`), not in Prime Agent's.
 
 ## Before you start
 
@@ -19,7 +19,7 @@ for humans and AI models. Issues and pull requests belong in this repository
 ## Build and test
 
 ```bash
-cargo run -p pa-cli --bin prime-env-harness   # debug build, rebuilds on change
+cargo run -p pa-cli --bin orion-lab   # debug build, rebuilds on change
 cargo test -p <crate> <filter>                # focused tests while iterating
 make check                                    # fmt, clippy, tests, release build
 make deny                                     # after dependency changes
@@ -43,6 +43,6 @@ sleeping. Some tests are known to fail on macOS; see
 
 ## Prime Agent
 
-Prime Env Harness started from [Prime Agent](https://github.com/PrimeIntellect-ai/prime-agent)
+Orion Lab started from [Prime Agent](https://github.com/PrimeIntellect-ai/prime-agent)
 and is now independent. Porting an upstream change is welcome; name the upstream
 commit in your commit message and adapt it to this repository's rules.

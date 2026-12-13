@@ -2,7 +2,7 @@
 """Report templates and instance reports for the environment harness (stdlib only).
 
 Two kinds of object live under the environments root (default
-~/.prime-env-harness/environments):
+~/.orion-lab/environments):
 
   report-templates/<definition-id>/<template-id>/   reusable, generic, no outputs
       template.json   id, definition_id, compatible_versions, revision (v1, v2, ...), content_hash, ...
@@ -33,7 +33,7 @@ PARAM_LINE = f'RUN_DIR = ""  {PARAM_MARKER}'
 UUID = re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b")
 HASH = re.compile(r"\b[0-9a-f]{64}\b")
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
-DEFAULT_ROOT = Path.home() / ".prime-env-harness" / "environments"
+DEFAULT_ROOT = Path.home() / ".orion-lab" / "environments"
 DEFAULT_REQUIRES = ["nbconvert", "nbclient", "ipykernel"]
 
 

@@ -3,7 +3,7 @@ name = "pa-cli"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "The prime-agent binary."
+description = "The Orion Lab CLI binary."
 
 [dependencies]
 pa-types = { path = "../pa-types" }
@@ -24,7 +24,7 @@ name = "prime-agent"
 path = "src/main.rs"
 
 [[bin]]
-name = "prime-env-harness"
+name = "orion-lab"
 path = "src/environment_main.rs"
 
 [dev-dependencies]

@@ -43,9 +43,9 @@ impl ModelPromptInputs {
                 rlm_depth: self.rlm_depth,
                 generic_mcp_servers: self.generic_mcp_servers.clone(),
                 prompt_guidelines: Some(self.prompt_guidelines.clone()),
-                // Set by the Prime Env Harness application at startup
+                // Set by the Orion Lab application at startup
                 // and inherited by its daemon and workers.
-                environment_harness: std::env::var_os("PRIME_ENV_HARNESS_APP").is_some(),
+                environment_harness: std::env::var_os("ORION_LAB_APP").is_some(),
                 ..Default::default()
             },
         )

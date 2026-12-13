@@ -23,7 +23,7 @@ can make each one now or defer it.
 5. Do not ask whether to add the environment to the repository's `examples/`
    folder, and do not add it there on your own. Draft it with
    `create_environment` and save it with `save_environment`, so it lives under
-   `~/.prime-env-harness`. Add or copy it into `examples/` only when the user
+   `~/.orion-lab`. Add or copy it into `examples/` only when the user
    explicitly asks for that.
 6. Keep the execution policy question separate. It always requires an explicit
    answer before validation (see the skill's policy section).

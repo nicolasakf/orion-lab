@@ -1,20 +1,20 @@
 #!/bin/sh
-# Install Prime Env Harness from a GitHub Release.
+# Install Orion Lab from a GitHub Release.
 #
-#   curl -fsSL https://raw.githubusercontent.com/nicolasakf/Prime-Env-Harness/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/nicolasakf/orion-lab/main/install.sh | sh
 #
 # Environment:
-#   PRIME_ENV_HARNESS_VERSION   release to install, e.g. 0.1.1 (default: the latest release)
-#   PRIME_ENV_HARNESS_PREFIX    install root (default: ~/.local/share/prime-env-harness)
-#   PRIME_ENV_HARNESS_BIN_DIR   where the launcher goes (default: ~/.local/bin)
+#   ORION_LAB_VERSION   release to install, e.g. 0.1.1 (default: the latest release)
+#   ORION_LAB_PREFIX    install root (default: ~/.local/share/orion-lab)
+#   ORION_LAB_BIN_DIR   where the launcher goes (default: ~/.local/bin)
 #
 # The release tarball is verified against its published SHA-256 before it is
 # unpacked. Nothing is written outside the two directories above.
 set -eu
 
-repo="nicolasakf/Prime-Env-Harness"
-prefix="${PRIME_ENV_HARNESS_PREFIX:-$HOME/.local/share/prime-env-harness}"
-bin_dir="${PRIME_ENV_HARNESS_BIN_DIR:-$HOME/.local/bin}"
+repo="nicolasakf/orion-lab"
+prefix="${ORION_LAB_PREFIX:-$HOME/.local/share/orion-lab}"
+bin_dir="${ORION_LAB_BIN_DIR:-$HOME/.local/bin}"
 
 fail() {
   echo "install: $*" >&2
@@ -43,21 +43,21 @@ else
   fail "sha256sum or shasum is required"
 fi
 
-version="${PRIME_ENV_HARNESS_VERSION:-}"
+version="${ORION_LAB_VERSION:-}"
 if [ -z "$version" ]; then
   version="$(curl -fsSL "https://api.github.com/repos/$repo/releases/latest" |
     sed -n 's/.*"tag_name": *"v\{0,1\}\([^"]*\)".*/\1/p' | head -n 1)"
-  [ -n "$version" ] || fail "could not determine the latest release; set PRIME_ENV_HARNESS_VERSION"
+  [ -n "$version" ] || fail "could not determine the latest release; set ORION_LAB_VERSION"
 fi
 version="${version#v}"
 
-name="prime-env-harness-$version-$platform"
+name="orion-lab-$version-$platform"
 base="https://github.com/$repo/releases/download/v$version"
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
-echo "Downloading Prime Env Harness $version ($platform)..."
+echo "Downloading Orion Lab $version ($platform)..."
 curl -fsSL -o "$tmp/$name.tar.gz" "$base/$name.tar.gz" ||
   fail "no release asset $name.tar.gz for v$version"
 curl -fsSL -o "$tmp/SHA256SUMS" "$base/SHA256SUMS" ||
@@ -75,17 +75,17 @@ mv "$tmp/$name" "$prefix/$version"
 
 # A launcher script, not a symlink: the binary finds its skills and runtime
 # next to the real executable.
-launcher="$bin_dir/prime-env-harness"
+launcher="$bin_dir/orion-lab"
 cat >"$launcher" <<EOF
 #!/bin/sh
 export PI_PACKAGE_DIR="$prefix/$version"
-exec "$prefix/$version/prime-env-harness" "\$@"
+exec "$prefix/$version/orion-lab" "\$@"
 EOF
 chmod 755 "$launcher"
 
-echo "Installed Prime Env Harness $version to $prefix/$version"
+echo "Installed Orion Lab $version to $prefix/$version"
 echo "Launcher: $launcher"
 case ":$PATH:" in
   *":$bin_dir:"*) ;;
-  *) echo "Add $bin_dir to your PATH to run 'prime-env-harness'." ;;
+  *) echo "Add $bin_dir to your PATH to run 'orion-lab'." ;;
 esac

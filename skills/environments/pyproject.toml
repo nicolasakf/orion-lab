@@ -1,7 +1,7 @@
 [project]
 name = "environments"
 version = "0.1.0"
-description = "Prime Env Harness builder management"
+description = "Orion Lab builder management"
 requires-python = ">=3.10"
 dependencies = []
 

@@ -1,6 +1,6 @@
 ---
 name: env-harness
-description: Operate the Prime Env Harness and its /env commands - create, policy, validate, save, enter, act, observe, status, leave, resume, recover, list, catalog, inspect. Use when the user asks how the harness works, which /env command to run, how to build, run, resume or recover an environment, what execution policies (local, docker, python, networking, mounts, secrets, integrations) mean, or when you must guide them through the build-then-enter workflow.
+description: Operate the Orion Lab and its /env commands - create, policy, validate, save, enter, act, observe, status, leave, resume, recover, list, catalog, inspect. Use when the user asks how the harness works, which /env command to run, how to build, run, resume or recover an environment, what execution policies (local, docker, python, networking, mounts, secrets, integrations) mean, or when you must guide them through the build-then-enter workflow.
 ---
 
 # Environment Harness
@@ -188,7 +188,7 @@ must restate every grant that should be kept.
 | `python_execution` | `false` | Persistent participant Python; needs both a definition request and this grant |
 | `networking` | `false` | Runtime network (dependency preparation is a separate networked step) |
 | `mounts` | `[]` | `[{"source":"/abs/host/path","target":"/path","writable":false}]` |
-| `secrets` | `[]` | Names only; values come from host env `PRIME_ENV_SECRET_<name>` |
+| `secrets` | `[]` | Names only; values come from host env `ORION_LAB_SECRET_<name>` |
 | `integrations` | `[]` | Names from `<data-dir>/environment-integrations.json` |
 | `call_timeout_seconds` | `120` | Per runtime call |
 | `preparation_timeout_seconds` | `600` | Dependency preparation |
@@ -272,7 +272,7 @@ instance files still contain the originals.
 
 Defined by the user in `<data-dir>/environment-integrations.json`, outside generated
 definitions: absolute executable, arguments, input/output JSON schemas, optional
-named-secret mappings (`PRIME_ENV_INTEGRATION_SECRET_<name>` on the host). The
+named-secret mappings (`ORION_LAB_INTEGRATION_SECRET_<name>` on the host). The
 executable gets one JSON request on stdin and returns one JSON value on stdout.
 Granted per instance with `"integrations":["name"]`. Never create or edit this
 file on your own initiative.
@@ -280,10 +280,10 @@ file on your own initiative.
 ## Running the harness
 
 ```sh
-cargo run -p pa-cli --bin prime-env-harness -- --data-dir <directory>
+cargo run -p pa-cli --bin orion-lab -- --data-dir <directory>
 ```
 
-- Default data dir `~/.prime-env-harness`; its daemon, sessions, settings,
+- Default data dir `~/.orion-lab`; its daemon, sessions, settings,
   credentials, definitions and instances are independent of ordinary Prime.
 - First run: `/login` to configure a provider, then `/env create ...`.
 - Local workers need Node 22.20+ (TypeScript) and Python 3.10+ with venv. Docker
@@ -302,7 +302,7 @@ cargo run -p pa-cli --bin prime-env-harness -- --data-dir <directory>
 - Saving a draft that changed after its last passing validation.
 - Adding a new environment to the repository's `examples/` folder without the
   user explicitly asking; drafts and saved definitions belong under
-  `~/.prime-env-harness`.
+  `~/.orion-lab`.
 - Using `/env enter <id>` expecting it to start automatically; select an execution
   policy and submit the setup form first.
 - Using builder commands while inside an instance; `/env leave` first.
@@ -313,5 +313,5 @@ source checkout. `PI_PACKAGE_DIR` selects a package location. A relocated binary
 must keep its skills tree, including references, assets, pyproject.toml, and Python
 sources. User skill copies in `<data-dir>/skills/` are another supported location.
 User/project overrides and disabled-skill settings can suppress bundled skills;
-do not claim discovery bypasses those choices. Use `prime-env-harness prompt
+do not claim discovery bypasses those choices. Use `orion-lab prompt
 --json` to inspect the effective inventory without running a model.

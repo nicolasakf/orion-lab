@@ -7,7 +7,7 @@ pub fn environment_main(args: &[String]) -> i32 {
     match configure(args) {
         Ok(args) => super::main_with_runtime(&args, &super::PrintRuntime),
         Err(error) => {
-            eprintln!("Prime Env Harness: {error}");
+            eprintln!("Orion Lab: {error}");
             1
         }
     }
@@ -15,7 +15,7 @@ pub fn environment_main(args: &[String]) -> i32 {
 
 fn configure(args: &[String]) -> anyhow::Result<Vec<String>> {
     let mut args = args.to_vec();
-    let mut root = std::env::var_os("PRIME_ENV_HARNESS_DATA_DIR").map(PathBuf::from);
+    let mut root = std::env::var_os("ORION_LAB_DATA_DIR").map(PathBuf::from);
     if root.is_none() && std::env::var_os(pa_daemon::worker::WORKER_ROLE_ENV).is_some() {
         root = std::env::var_os(super::config::ENV_AGENT_DIR).map(PathBuf::from);
     }
@@ -28,7 +28,7 @@ fn configure(args: &[String]) -> anyhow::Result<Vec<String>> {
     }
     let home = pa_types::platform::home_dir()
         .ok_or_else(|| anyhow::anyhow!("home directory unavailable; set HOME"))?;
-    let root = root.unwrap_or_else(|| home.join(".prime-env-harness"));
+    let root = root.unwrap_or_else(|| home.join(".orion-lab"));
     std::fs::create_dir_all(&root)?;
     let root = root.canonicalize()?;
     for flag in ["--daemon-socket", "--session-dir"] {
@@ -57,14 +57,14 @@ fn configure(args: &[String]) -> anyhow::Result<Vec<String>> {
         use std::os::unix::fs::PermissionsExt;
         std::fs::set_permissions(&root, std::fs::Permissions::from_mode(0o700))?;
     }
-    std::env::set_var("PRIME_ENV_HARNESS_DATA_DIR", &root);
+    std::env::set_var("ORION_LAB_DATA_DIR", &root);
     std::env::set_var(super::config::ENV_AGENT_DIR, &root);
     std::env::set_var(super::config::ENV_SESSION_DIR, root.join("sessions"));
     std::env::remove_var(super::config::ENV_LEGACY_SESSION_DIR);
     std::env::set_var(super::config::ENV_DAEMON_SOCKET, root.join("daemon.sock"));
-    std::env::set_var("PRIME_ENV_HARNESS_APP", "1");
+    std::env::set_var("ORION_LAB_APP", "1");
     if args.first().is_some_and(|arg| arg == "update") {
-        anyhow::bail!("updates are manual builds from nicolasakf/prime-env-harness; no installer or release channel is available");
+        anyhow::bail!("updates are manual builds from nicolasakf/orion-lab; no installer or release channel is available");
     }
     Ok(args)
 }

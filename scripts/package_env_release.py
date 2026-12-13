@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
-"""Package a prime-env-harness release archive.
+"""Package a orion-lab release archive.
 
 Stages the exe-adjacent layout the binary resolves at runtime (the directory
 of the executable, or PI_PACKAGE_DIR):
 
-  prime-env-harness-<version>-<platform>/
-    prime-env-harness      the binary (mode 755)
+  orion-lab-<version>-<platform>/
+    orion-lab      the binary (mode 755)
     package.json           {"version": <version>}
     README.md, LICENSE
     prime-agent-runtime/   the Python kernel sidecar (dev caches excluded)
     skills/                built-in skills
     docs/                  user-facing docs
 
-and writes <out-dir>/prime-env-harness-<version>-<platform>.tar.gz plus a
+and writes <out-dir>/orion-lab-<version>-<platform>.tar.gz plus a
 .sha256 file beside it. Nothing is published or downloaded here; the release
 workflow uploads the outputs.
 
 Usage:
-  scripts/package_env_release.py --binary target/release/prime-env-harness \
+  scripts/package_env_release.py --binary target/release/orion-lab \
       --platform macos-arm64 --out-dir target/release/dist
 """
 
@@ -31,7 +31,7 @@ import tarfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BINARY_NAME = "prime-env-harness"
+BINARY_NAME = "orion-lab"
 PLATFORMS = ("linux-x64", "linux-arm64", "macos-x64", "macos-arm64")
 VERSION_RE = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$")
 

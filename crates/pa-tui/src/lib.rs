@@ -1,4 +1,4 @@
-//! Terminal UI for Prime Env Harness.
+//! Terminal UI for Orion Lab.
 //!
 //! Rust port of the TS reference TUI (packages/tui) plus the interactive agent view
 //! from `coding-agent/src/modes/interactive`. Components render styled lines;
