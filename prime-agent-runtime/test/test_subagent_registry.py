@@ -532,6 +532,41 @@ class RlmCollectTest(unittest.TestCase):
                 "rlm.collect", {"targets": [expected_selector], "timeout_ms": 0}
             )
 
+    def test_pause_subagents_normalizes_targets_and_parses_rows(self) -> None:
+        handle = rlm_module.RLMSpawnHandle(
+            rlm_child_id="sub-h1", name="a", session_dir=Path("/tmp/a"), model="p/m"
+        )
+        row = {
+            "rlm_child_id": "sub-h1",
+            "active_session_id": "active-child",
+            "session_id": "session-child",
+            "session_name": "a",
+            "session_dir": "/tmp/a",
+            "status": "running",
+        }
+        host_request = AsyncMock(return_value={"subagents": [row]})
+        with patch.object(rlm_module, "host_request", host_request):
+            paused = asyncio.run(rlm_module.rlm.pause_subagents([handle, "  b  "]))
+
+        self.assertEqual([item.rlm_child_id for item in paused], ["sub-h1"])
+        host_request.assert_awaited_once_with(
+            "rlm.pause_subagents", {"targets": ["sub-h1", "b"]}
+        )
+
+        host_request = AsyncMock(return_value={"subagents": []})
+        with patch.object(rlm_module, "host_request", host_request):
+            self.assertEqual(asyncio.run(rlm_module.pause_subagents()), [])
+        host_request.assert_awaited_once_with("rlm.pause_subagents", {"targets": []})
+
+    def test_pause_subagents_validates_arguments(self) -> None:
+        with self.assertRaisesRegex(TypeError, "targets must be"):
+            asyncio.run(rlm_module.rlm.pause_subagents(42))
+        with self.assertRaisesRegex(TypeError, "pause target"):
+            asyncio.run(rlm_module.rlm.pause_subagents(["ok", ""]))
+        with patch.object(rlm_module, "host_request", AsyncMock(return_value={})):
+            with self.assertRaisesRegex(RuntimeError, "invalid subagents list"):
+                asyncio.run(rlm_module.rlm.pause_subagents())
+
     def test_collect_validates_arguments(self) -> None:
         with self.assertRaisesRegex(TypeError, "timeout_ms"):
             asyncio.run(rlm_module.rlm.collect(timeout_ms=-1))

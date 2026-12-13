@@ -327,8 +327,8 @@ async def list_subagents() -> list[RLMSubagent]:
     return [_subagent_from_payload(entry) for entry in entries]
 
 
-def _collect_target_selector(target: Any) -> str:
-    """Normalize a collect target: spawn handle, subagent row, or a name/id string."""
+def _collect_target_selector(target: Any, *, verb: str = "collect") -> str:
+    """Normalize a child target: spawn handle, subagent row, or a name/id string."""
     if isinstance(target, RLMSpawnHandle):
         return target.rlm_child_id
     if isinstance(target, RLMSubagent):
@@ -336,7 +336,7 @@ def _collect_target_selector(target: Any) -> str:
     if isinstance(target, str) and target.strip():
         return target.strip()
     raise TypeError(
-        f"collect target must be RLMSpawnHandle, RLMSubagent, or non-empty str, got {type(target).__name__}"
+        f"{verb} target must be RLMSpawnHandle, RLMSubagent, or non-empty str, got {type(target).__name__}"
     )
 
 
@@ -478,6 +478,34 @@ async def delete_subagent(target: str | RLMSubagent | RLMSpawnHandle) -> RLMSuba
     return _subagent_from_payload(payload.get("subagent"), "rlm.delete_subagent")
 
 
+async def pause_subagents(targets: Any = None) -> list[RLMSubagent]:
+    """Pause direct children's in-flight work, like pressing Esc in each child session.
+
+    ``targets`` selects children: spawn handles, subagent rows, name/id
+    strings, or a list mixing all three. ``None`` (or an empty list) selects
+    every direct child. Only children that are currently running are
+    interrupted; settled children are skipped. Unlike ``delete_subagent`` the
+    child sessions stay alive and keep their history: the interrupted turn
+    stops and the child goes idle until it is messaged again. Returns the rows
+    of the children that were paused.
+    """
+    if targets is None:
+        selectors: list[str] = []
+    elif isinstance(targets, (RLMSpawnHandle, RLMSubagent, str)):
+        selectors = [_collect_target_selector(targets, verb="pause")]
+    elif isinstance(targets, (list, tuple)):
+        selectors = [_collect_target_selector(target, verb="pause") for target in targets]
+    else:
+        raise TypeError(
+            f"targets must be None, a target, or a list of targets, got {type(targets).__name__}"
+        )
+    payload = await host_request("rlm.pause_subagents", {"targets": selectors})
+    entries = payload.get("subagents")
+    if not isinstance(entries, list):
+        raise RuntimeError("rlm.pause_subagents returned an invalid subagents list")
+    return [_subagent_from_payload(entry, "rlm.pause_subagents") for entry in entries]
+
+
 class _HarnessProxy:
     """Resolve the harness state against the current environment on every access.
 
@@ -563,6 +591,9 @@ class _RLMNamespace:
     async def delete_subagent(self, target: str | RLMSubagent | RLMSpawnHandle) -> RLMSubagent:
         return await delete_subagent(target)
 
+    async def pause_subagents(self, targets: Any = None) -> list[RLMSubagent]:
+        return await pause_subagents(targets)
+
     async def collect(self, targets: Any = None, *, timeout_ms: int = 0) -> list[RLMChildResult]:
         return await collect(targets, timeout_ms=timeout_ms)
 
@@ -612,6 +643,7 @@ __all__ = [
     "harness",
     "host_request",
     "list_subagents",
+    "pause_subagents",
     "progress_note",
     "rlm",
     "spawn",

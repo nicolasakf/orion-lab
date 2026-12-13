@@ -567,7 +567,7 @@ fn bundled_skills_match_the_ts_packaged_set() {
     );
     assert_eq!(
         mcp_skill.description,
-        "Default for web research: use Exa's public MCP directly without API-key setup or a Prime Env Harness connection. Also use external MCP services through Prime Env Harness connections. Respect Exa's anonymous rate limits.",
+        "Use external MCP services through Prime Env Harness connections, or call public remote MCP servers directly over Streamable HTTP. Exa's public MCP is the web-research fallback when `websearch` (Brave) fails; respect its anonymous rate limits.",
     );
 }
 

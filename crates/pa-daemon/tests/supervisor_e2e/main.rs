@@ -37,6 +37,7 @@ use std::time::{Duration, Instant};
 mod attach;
 mod compaction;
 mod create;
+mod idle_notification;
 mod lifecycle;
 mod read_goldens;
 mod shutdown;

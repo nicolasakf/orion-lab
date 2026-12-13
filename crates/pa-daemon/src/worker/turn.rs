@@ -258,7 +258,9 @@ impl TurnRunner {
     /// session parks with no lane work left. Environment participants are
     /// scripted episodes, so they never notify. With a client attached the
     /// notice rides an `idle_notification` session event and the client
-    /// posts it through its terminal; otherwise the daemon posts it.
+    /// posts it through its terminal; otherwise it rides an
+    /// `idle_notification` frame to the supervisor, which hands it to every
+    /// connected client (and posts it from the daemon only when none is).
     fn notify_if_top_level_idle(&self) {
         let participant = self.agent_engine.as_ref().is_some_and(|engine| {
             engine
@@ -300,7 +302,10 @@ impl TurnRunner {
                 }),
             );
         } else {
-            crate::idle_notification::post_idle_notification(&title);
+            self.events.send(super::OutboundFrame::idle_notification(
+                &title,
+                crate::idle_notification::IDLE_NOTIFICATION_BODY,
+            ));
         }
     }
 

@@ -138,6 +138,10 @@ pub enum DaemonClientEvent {
     /// `/model` picker folds the fresh catalog through its stable update
     /// path.
     ModelCatalogChanged,
+    /// `idle_notification`: a chat no client is attached to went idle under
+    /// `notifyOnIdle` (Rust-only extension). The client posts the desktop
+    /// notice through its own terminal.
+    IdleNotification { title: String, body: String },
     /// `session_binding`: the supervisor rebound a session to a new active
     /// id (a worker replacement) and the id this client holds is
     /// superseded. The session view re-attaches to the current id so its
@@ -252,6 +256,18 @@ pub(crate) fn client_event_from_value(value: &Value) -> Option<DaemonClientEvent
         "heartbeats_changed" => Some(DaemonClientEvent::HeartbeatsChanged),
         "environment_runs_changed" => Some(DaemonClientEvent::EnvironmentRunsChanged),
         "model_catalog_changed" => Some(DaemonClientEvent::ModelCatalogChanged),
+        "idle_notification" => Some(DaemonClientEvent::IdleNotification {
+            title: value
+                .get("title")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_string(),
+            body: value
+                .get("body")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_string(),
+        }),
         "session_binding" => Some(DaemonClientEvent::SessionBinding {
             previous_active_session_id: value
                 .get("previousActiveSessionId")

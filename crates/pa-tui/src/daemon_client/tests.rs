@@ -268,6 +268,23 @@ fn model_catalog_changed_parses_to_the_refresh_event() {
     ));
 }
 
+#[test]
+fn idle_notification_broadcast_parses_to_the_notice_to_post() {
+    // The daemon's relay for a chat no client is attached to carries the
+    // title and body the terminal posts.
+    let value = json!({
+        "type": "idle_notification",
+        "title": "Prime Env Harness chat in poker",
+        "body": "Waiting for your review or reply",
+    });
+    assert!(matches!(
+        client_event_from_value(&value),
+        Some(DaemonClientEvent::IdleNotification { title, body })
+            if title == "Prime Env Harness chat in poker"
+                && body == "Waiting for your review or reply"
+    ));
+}
+
 /// The cross-view layout handoff's live-sequence tracker keys the
 /// stash on the LATEST sequence the worker reported, so the
 /// session-event frame's `meta.sequence` must ride the parsed event

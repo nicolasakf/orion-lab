@@ -121,6 +121,7 @@ fn picker_options(catalog: Vec<Model>) -> ModelPickerOptions {
         recent_models: Vec::new(),
         scoped_models: Vec::new(),
         thinking_level: Some(ModelThinkingLevel::Medium),
+        zero_data_retention_off: Some(HashSet::new()),
         viewport_rows: 19,
     }
 }
@@ -233,6 +234,64 @@ fn the_membership_key_scopes_and_unscopes_the_highlighted_model() {
         picker.filtered_len(),
         9,
         "the emptied scoped side falls back to the catalog"
+    );
+}
+
+/// Alt+Z (and the macOS option-composed `\u{3a9}`) turns a Vercel AI Gateway
+/// model's zero data retention off and on; the row and the detail block show
+/// the state, and a model served elsewhere ignores the key.
+#[test]
+fn the_retention_key_toggles_zero_data_retention_on_gateway_models_only() {
+    let mut gateway = model("vercel-ai-gateway", "zai/glm", "Gateway Model", false, None);
+    gateway.base_url = "https://ai-gateway.vercel.sh/v1".to_string();
+    gateway.api = "openai-completions".to_string();
+    let elsewhere = model("prime-inference", "mock-1", "Mock One", false, None);
+    let mut options = picker_options(vec![gateway, elsewhere]);
+    options.current = None;
+    options.configured_providers = ["vercel-ai-gateway".to_string()].into_iter().collect();
+    let mut picker = ModelPicker::new(options);
+    let changed = |enabled| ModelPickerAction::ZeroDataRetentionChanged {
+        provider: "vercel-ai-gateway".to_string(),
+        model_id: "zai/glm".to_string(),
+        enabled,
+    };
+    let state = |picker: &mut ModelPicker| {
+        let rows = frame_text(picker);
+        let row = rows
+            .iter()
+            .find(|row| row.contains("Gateway Model"))
+            .expect("the gateway row")
+            .contains("ZDR off \u{b7} vercel-ai-gateway");
+        let detail = rows
+            .iter()
+            .find(|row| row.contains("Zero data retention:"))
+            .expect("the retention line")
+            .clone();
+        (row, detail)
+    };
+    let alt = crate::keybindings::format_key_text("alt+z");
+    let on = (
+        false,
+        format!(" Zero data retention: on \u{b7} {alt} turn off"),
+    );
+    let off = (
+        true,
+        format!(" Zero data retention: off \u{b7} {alt} turn on"),
+    );
+
+    assert_eq!(state(&mut picker), on);
+    assert_eq!(picker.handle_key("alt+z", &kb()), changed(false));
+    assert_eq!(state(&mut picker), off);
+    assert_eq!(picker.handle_key("\u{3a9}", &kb()), changed(true));
+    assert_eq!(state(&mut picker), on);
+
+    picker.handle_key("down", &kb());
+    assert_eq!(picker.handle_key("alt+z", &kb()), ModelPickerAction::None);
+    assert!(
+        !frame_text(&mut picker)
+            .iter()
+            .any(|row| row.contains("Zero data retention:")),
+        "a model outside the Gateway shows no retention line"
     );
 }
 

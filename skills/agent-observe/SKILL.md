@@ -24,6 +24,8 @@ if child is not None:
     recent = await agent_observe.recent_messages(child.session_name, limit=6)
     # Deletion is a parent-owned RLM operation, not an observe mutation:
     await rlm.delete_subagent(child)
+    # To stop a child's current work but keep it (like Esc in its session):
+    await rlm.pause_subagents(child)
 ```
 
 ## API

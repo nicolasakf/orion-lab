@@ -222,6 +222,7 @@ impl Worker {
             "set_thinking_level" => self.handle_set_thinking_level(payload).await,
             "cycle_model" => self.handle_cycle_model(payload).await,
             "set_scoped_models" => self.handle_set_scoped_models(payload),
+            "set_model_zero_data_retention" => self.handle_set_model_zero_data_retention(payload),
             "cycle_thinking_level" => self.handle_cycle_thinking_level().await,
             "set_service_tier" => self.handle_set_service_tier(payload).await,
             "set_transport" => self.handle_set_transport(payload),

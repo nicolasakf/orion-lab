@@ -311,6 +311,16 @@ pub enum DaemonOutbound {
         #[serde(flatten)]
         rest: JsonMap,
     },
+    /// The Rust-only desktop-notification relay: a chat with no attached
+    /// client went idle (`notifyOnIdle`), so every connected client receives
+    /// the notice and posts it through its own terminal. The daemon posts it
+    /// itself only when no client is connected.
+    IdleNotification {
+        title: String,
+        body: String,
+        #[serde(flatten)]
+        rest: JsonMap,
+    },
     RosterUpdate {
         changed: Value,
         #[serde(default, skip_serializing_if = "Option::is_none")]

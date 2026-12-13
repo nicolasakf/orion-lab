@@ -783,6 +783,20 @@ pub struct Model {
     pub compat: Option<ModelCompat>,
 }
 
+impl Model {
+    /// Whether requests for this model can ask the Vercel AI Gateway for zero
+    /// data retention (ZDR): the model is served by the Gateway over one of
+    /// the APIs whose adapter sends the Gateway's `providerOptions` field.
+    #[must_use]
+    pub fn supports_zero_data_retention(&self) -> bool {
+        self.base_url.contains("ai-gateway.vercel.sh")
+            && matches!(
+                self.api.as_str(),
+                "openai-completions" | "anthropic-messages"
+            )
+    }
+}
+
 /// TS `supportsServiceTier` over the eligibility fields: whether a
 /// provider accepts (and honors) a requested service tier. The
 /// Model-typed [`supports_service_tier`] delegates here so the surfaces

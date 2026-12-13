@@ -62,6 +62,13 @@ either changes.
   environment gates, and user-visible-change evidence as required by AGENTS.md; report blocked gates.
 - Documentation-only changes need diff and whitespace review, without Rust builds
   or tests. Focused iteration checks do not replace merge gates.
+- For changes under `crates/`, `Cargo.toml`, or `Cargo.lock`, require the final
+  response to say whether the running daemon needs a restart and why. Never
+  restart or kill it for the user. The client replaces a daemon only when the
+  protocol version or schema ID changes; classify the affected code using the
+  restart guidance in AGENTS.md, and report the strictest case for changes that
+  span multiple areas. Skip this notice for documentation-only, `.agents/`, and
+  test-only changes.
 
 ## Lint discipline
 

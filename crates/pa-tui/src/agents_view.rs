@@ -1266,6 +1266,14 @@ async fn run_agents_view_surface(
                             Some(DaemonClientEvent::EnvironmentRunsChanged) => {
                                 mode.refresh_environment_runs(&client, &ui_tx);
                             }
+                            // The session view does not run while this
+                            // view does, so this connection posts the
+                            // notice. A failed post has no surface here
+                            // (the view has no telemetry sink), and the
+                            // notice is best-effort.
+                            Some(DaemonClientEvent::IdleNotification { title, body }) => {
+                                let _ = crate::desktop_notification::post(&title, &body);
+                            }
                             // The saved-catalog scan streams its rows while it
                             // runs (newest first): the view buffers the live
                             // fetch's frames and flushes them in one rebuild

@@ -507,6 +507,10 @@ impl SessionEngine for AgentSessionEngine {
                 core.session
                     .set_model_and_thinking_level(&model, &provider, &model_id, level),
             );
+            // The facts derived from the model (`model.info`, the context
+            // window, the prompt's image-input line and per-model layer)
+            // follow the switch; the build-time ones describe the old model.
+            self.runtime.block_on(core.update_model_facts(&model));
         }
         // The children registry's inherited parent model follows the
         // switch (the build-time stamp alone would go stale): an inherited
@@ -564,7 +568,9 @@ impl SessionEngine for AgentSessionEngine {
     /// unbuilt or busy session omits the section.
     fn export_system_prompt(&self) -> Option<String> {
         let session = self.session.try_lock().ok()?;
-        session.as_deref().map(|core| core.system_prompt.clone())
+        session
+            .as_deref()
+            .map(pa_core::session_engine::engine::SessionEngine::system_prompt)
     }
 
     /// The built session's live tool registry mapped to the export's tools
@@ -1274,7 +1280,7 @@ impl SessionEngine for AgentSessionEngine {
             self.ensure_core_session_async(&model).await?;
             let guard = self.session.lock().await;
             let engine = guard.as_deref().expect("session built above");
-            Ok(engine.system_prompt.clone())
+            Ok(engine.system_prompt())
         })
     }
 

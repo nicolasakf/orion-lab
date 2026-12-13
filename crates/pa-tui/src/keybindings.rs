@@ -515,7 +515,7 @@ impl KeybindingsManager {
 
     /// Whether `data` is the macOS option-composed form of one of the id's
     /// bound keys (TS `matches(keyData, id, { optionComposed: true })`:
-    /// Option+P types `\u{3c0}` and Option+S types `\u{df}` on layouts
+    /// Option+P types `\u{3c0}`, Option+S `\u{df}`, and Option+Z `\u{3a9}` on layouts
     /// without option-as-meta, and the composed character must act like the
     /// Alt chord; only an alt-only binding on those letters composes).
     #[must_use]
@@ -529,6 +529,7 @@ impl KeybindingsManager {
                     match parsed.key.as_str() {
                         "p" => Some("\u{3c0}"),
                         "s" => Some("\u{df}"),
+                        "z" => Some("\u{3a9}"),
                         _ => None,
                     }
                 });

@@ -147,6 +147,35 @@ Rules:
   compilation or tests. Report failed or unavailable gates accurately; focused
   checks do not replace the merge requirements.
 
+## Daemon restart notice
+
+- At the end of any task that changes files under `crates/`, `Cargo.toml`, or
+  `Cargo.lock`, tell the user whether the running daemon must be restarted for
+  the change to take effect. Skip this for documentation-only, `.agents/`, and
+  test-only changes.
+- The daemon is a long-lived supervisor with one worker process per active
+  session. Rebuilding does not replace a running daemon: on launch, the client
+  replaces it only when `DAEMON_PROTOCOL_VERSION` or `DAEMON_SCHEMA_ID` changes
+  (`crates/pa-types/src/daemon/mod.rs`). A stale idle daemon is replaced
+  automatically; a busy daemon may refuse and ask for `shutdown --force`.
+  Never restart or kill it yourself because the user may have active sessions.
+- Classify changed code when deciding whether a restart is needed:
+
+  | Changed code | Restart guidance |
+  | --- | --- |
+  | `pa-tui`, `pa-cli` flags, commands, or print mode | No; the client process is relaunched. |
+  | `pa-daemon` supervisor, routing, `protocol.rs`, or the `/env` daemon extension | Yes; the supervisor has the old code loaded. |
+  | `pa-core` engine/tools/prompts, `pa-environments`, or `pa-daemon` worker code | Yes for existing sessions; their workers keep the old code. Recommend a restart to be certain. |
+  | `pa-types` wire types, or a bumped protocol/schema constant | The client handles it when the daemon is idle; restart if it refuses as busy. |
+  | `Cargo.toml` or `Cargo.lock` | Apply the guidance for the crates affected. |
+
+  When changes span rows, report the strictest guidance. End the final response
+  with one line stating whether a restart is needed and why. If one is needed,
+  include `cargo run -p pa-cli --bin prime-env-harness -- shutdown --force` in
+  its own code block, then explain that `shutdown --force` stops every session
+  worker and can lose unsaved in-flight work; plain `shutdown` asks for
+  confirmation first. Relaunch with `cargo run -p pa-cli --bin prime-env-harness`.
+
 ## Merge gates
 
 - `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`,

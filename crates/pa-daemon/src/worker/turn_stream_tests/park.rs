@@ -149,16 +149,29 @@ async fn the_idle_park_releases_a_parent_owned_childs_kernel_only() {
     );
 }
 
-/// `notifyOnIdle` with a client attached: the park after work a person sent
-/// rides one `idle_notification` session event (the client posts it through
-/// its terminal, so the notice comes from that app); an unattended heartbeat
-/// fire parks silently. Only the attached arm runs here, so the test never
-/// posts a real desktop notification. The positive arm waits for the event
-/// (the bound is its failure bound); the heartbeat arm has no readiness
-/// event to await, so the bound itself is the absence proof.
+/// `notifyOnIdle`: the park after work a person sent posts one notice, and an
+/// unattended heartbeat fire parks silently. With a client attached the
+/// notice rides an `idle_notification` session event (the client posts it
+/// through its terminal, so the notice comes from that app); with none
+/// attached it rides an `idle_notification` frame to the supervisor, which
+/// hands it to the connected clients instead of the worker posting it.
+/// Neither arm posts a real desktop notification. The positive arm waits for
+/// the notice (the bound is its failure bound); the heartbeat arm has no
+/// readiness event to await, so the bound itself is the absence proof.
 #[tokio::test]
-async fn an_attached_session_gets_the_idle_notice_only_after_person_sent_work() {
-    async fn notices_after(priority: QueuePriority, queue_key: Option<&str>) -> Vec<Value> {
+async fn an_idle_chat_notifies_through_a_client_only_after_person_sent_work() {
+    #[derive(Clone, Copy)]
+    enum Attachment {
+        Attached,
+        Detached,
+    }
+
+    /// The notices the park posts, each with the frame type that carried it.
+    async fn notices_after(
+        attachment: Attachment,
+        priority: QueuePriority,
+        queue_key: Option<&str>,
+    ) -> Vec<(&'static str, Value)> {
         let agent_dir = tempfile::tempdir().unwrap();
         std::fs::write(
             agent_dir.path().join("settings.json"),
@@ -174,7 +187,10 @@ async fn an_attached_session_gets_the_idle_notice_only_after_person_sent_work() 
                 .join("poker")
                 .to_string_lossy()
                 .into_owned();
-            core.attached_client_ids.push("client-1".to_string());
+            match attachment {
+                Attachment::Attached => core.attached_client_ids.push("client-1".to_string()),
+                Attachment::Detached => {}
+            }
             core.follow_up.push_back(QueuedItem {
                 priority,
                 preview: None,
@@ -200,8 +216,12 @@ async fn an_attached_session_gets_the_idle_notice_only_after_person_sent_work() 
                 let Ok(outbound) = serde_json::from_slice::<Value>(&frame.payload) else {
                     continue;
                 };
+                if frame.outbound_type == "idle_notification" {
+                    notices.push((frame.outbound_type, outbound));
+                    break;
+                }
                 if outbound["event"]["type"] == "idle_notification" {
-                    notices.push(outbound["event"].clone());
+                    notices.push((frame.outbound_type, outbound["event"].clone()));
                     break;
                 }
             }
@@ -211,17 +231,27 @@ async fn an_attached_session_gets_the_idle_notice_only_after_person_sent_work() 
         notices
     }
 
+    let notice = json!({
+        "type": "idle_notification",
+        "title": "Prime Env Harness chat in poker",
+        "body": "Waiting for your review or reply",
+    });
     assert_eq!(
-        notices_after(QueuePriority::Human, None).await,
-        vec![json!({
-            "type": "idle_notification",
-            "title": "Prime Env Harness chat in poker",
-            "body": "Waiting for your review or reply",
-        })],
+        notices_after(Attachment::Attached, QueuePriority::Human, None).await,
+        vec![("session_event", notice.clone())],
     );
     assert_eq!(
-        notices_after(QueuePriority::Background, Some("heartbeat:job-1")).await,
-        Vec::<Value>::new(),
+        notices_after(Attachment::Detached, QueuePriority::Human, None).await,
+        vec![("idle_notification", notice)],
+    );
+    assert_eq!(
+        notices_after(
+            Attachment::Detached,
+            QueuePriority::Background,
+            Some("heartbeat:job-1")
+        )
+        .await,
+        Vec::<(&'static str, Value)>::new(),
         "an unattended heartbeat fire must not notify"
     );
 }

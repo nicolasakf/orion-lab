@@ -51,6 +51,7 @@ const KNOWN_FIELDS: &[&str] = &[
     "terminal",
     "images",
     "enabledModels",
+    "zeroDataRetentionOffModels",
     "allowedModels",
     "treeFilterMode",
     "chatDetail",

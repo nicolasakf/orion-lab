@@ -83,6 +83,25 @@ impl OutboundFrame {
             seq: 0,
         }
     }
+
+    /// `idle_notification` (Rust-only extension): a chat with no attached
+    /// client went idle under `notifyOnIdle`. Only the supervisor streams
+    /// it (no session client holds an attach); the supervisor broadcasts it
+    /// to every connected client, which posts the desktop notice through
+    /// its own terminal, and posts it from the daemon only when none is
+    /// connected.
+    pub(crate) fn idle_notification(title: &str, body: &str) -> Self {
+        OutboundFrame {
+            payload: serde_json::to_vec(&json!({
+                "type": "idle_notification",
+                "title": title,
+                "body": body,
+            }))
+            .expect("a JSON object of strings serializes"),
+            outbound_type: "idle_notification",
+            seq: 0,
+        }
+    }
 }
 
 /// The worker's outbound event pump: one sequence-stamped broadcast stream

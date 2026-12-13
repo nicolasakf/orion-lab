@@ -44,6 +44,7 @@ pub mod codex_debug {
         reset_debug_stats as reset_websocket_debug_stats, WebSocketDebugStats,
     };
 }
+pub use providers::gateway_routing::set_zero_data_retention_opt_out;
 pub use providers::simple_options::{
     cap_request_output, default_request_max_tokens, effective_request_max_tokens,
 };

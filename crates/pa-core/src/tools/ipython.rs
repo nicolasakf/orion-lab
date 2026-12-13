@@ -405,7 +405,7 @@ pub fn ipython_tool_schema(preview: IpythonPreview) -> serde_json::Value {
 }
 
 pub fn ipython_tool_description() -> &'static str {
-    "Execute Python code in a persistent Python REPL. Top-level `await` is supported. Variables, imports, and loaded data persist across calls, and are revived on a best-effort basis when a session is resumed (objects that cannot be serialized are dropped and reported). Run shell commands with `bash('cmd')` / `await bash('cmd')`. Project imports, tests, scripts, CLIs, and dependency checks should run through the target project's own environment."
+    "Execute Python code in a persistent Python REPL. Top-level `await` is supported. Variables, imports, and loaded data persist across calls, and are revived on a best-effort basis when a session is resumed (objects that cannot be serialized are dropped and reported). This is the only tool: there is no separate `bash` or `edit` tool, they are Python functions inside this REPL. Run shell commands with `bash('cmd')` / `await bash('cmd')`, and edit files with `await edit.run(path, old_str, new_str)`. Project imports, tests, scripts, CLIs, and dependency checks should run through the target project's own environment."
 }
 
 /// Execute one ipython tool call against a provisioner.

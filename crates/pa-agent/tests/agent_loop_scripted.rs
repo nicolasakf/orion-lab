@@ -398,7 +398,10 @@ async fn unknown_tool_name_yields_error_tool_result() {
     let state = agent.state().await;
     let result = tool_result(&state.messages[2]);
     assert!(result.is_error);
-    assert_eq!(single_text(&result.content), "Tool nonexistent not found");
+    assert_eq!(
+        single_text(&result.content),
+        "Tool nonexistent not found. Available tools: echo"
+    );
 }
 
 #[tokio::test]

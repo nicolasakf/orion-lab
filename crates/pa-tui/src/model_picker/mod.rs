@@ -57,6 +57,14 @@ pub enum ModelPickerAction {
     /// The reorder keys moved a scoped model; `keys` is the whole scope in
     /// its new order (`provider/id`), which the caller sends to the daemon.
     ScopeReordered { keys: Vec<String> },
+    /// The retention key turned the highlighted Vercel AI Gateway model's
+    /// zero data retention on or off; the caller saves it through the
+    /// daemon. The picker already shows the new state.
+    ZeroDataRetentionChanged {
+        provider: String,
+        model_id: String,
+        enabled: bool,
+    },
 }
 
 /// The outcome of dispatching `/model [search]`.
@@ -88,6 +96,10 @@ pub struct ModelPickerOptions {
     pub scoped_models: Vec<String>,
     /// The effort a fresh selection starts from (TS `thinkingLevel`).
     pub thinking_level: Option<ModelThinkingLevel>,
+    /// The models (`provider/id`) with zero data retention turned off.
+    /// `None` when the daemon did not report them: the picker then shows no
+    /// retention state and ignores the toggle key.
+    pub zero_data_retention_off: Option<HashSet<String>>,
     /// The viewport height the list sizes itself against (already the TS
     /// `getRows` value: one row less than the dock's row budget).
     pub viewport_rows: usize,
@@ -160,6 +172,8 @@ pub struct ModelPicker {
     /// release-date metadata, so the id's version stands in for release
     /// recency).
     version_keys: Vec<Vec<String>>,
+    /// See [`ModelPickerOptions::zero_data_retention_off`].
+    zero_data_retention_off: Option<HashSet<String>>,
 }
 
 impl ModelPicker {
@@ -192,6 +206,7 @@ impl ModelPicker {
             scoped_positions: Vec::new(),
             scope: ModelScope::All,
             version_keys: Vec::new(),
+            zero_data_retention_off: options.zero_data_retention_off,
         };
         picker.load_models(options.models);
         picker.resolve_scope_positions();
@@ -283,6 +298,11 @@ impl ModelPicker {
             || kb.matches_option_composed(key, "app.model.toggleModelScope")
         {
             return self.toggle_selected_model_scope();
+        }
+        if kb.matches(key, "app.model.toggleZeroDataRetention")
+            || kb.matches_option_composed(key, "app.model.toggleZeroDataRetention")
+        {
+            return self.toggle_selected_zero_data_retention();
         }
         for (binding, direction) in [
             ("app.model.moveScopedUp", -1),
@@ -858,8 +878,52 @@ impl ModelPicker {
         empty
     }
 
+    /// Whether the model asks for zero data retention; `None` for a model
+    /// that cannot ask for it, or when the state is unknown.
+    pub(crate) fn zero_data_retention(&self, model: &Model) -> Option<bool> {
+        let off = self.zero_data_retention_off.as_ref()?;
+        model
+            .supports_zero_data_retention()
+            .then(|| !off.contains(&Self::model_key_provider(&model.provider, &model.id)))
+    }
+
+    /// Flip the highlighted model's zero data retention.
+    fn toggle_selected_zero_data_retention(&mut self) -> ModelPickerAction {
+        let Some(model) = self.selected_model().cloned() else {
+            return ModelPickerAction::None;
+        };
+        let Some(enabled) = self.zero_data_retention(&model).map(|on| !on) else {
+            return ModelPickerAction::None;
+        };
+        self.set_zero_data_retention(&model.provider, &model.id, enabled);
+        ModelPickerAction::ZeroDataRetentionChanged {
+            provider: model.provider,
+            model_id: model.id,
+            enabled,
+        }
+    }
+
+    /// Show one model's zero data retention as `enabled` (the toggle, or its
+    /// undo when the daemon could not save it).
+    pub(crate) fn set_zero_data_retention(
+        &mut self,
+        provider: &str,
+        model_id: &str,
+        enabled: bool,
+    ) {
+        if let Some(off) = self.zero_data_retention_off.as_mut() {
+            let key = Self::model_key_provider(provider, model_id);
+            if enabled {
+                off.remove(&key);
+            } else {
+                off.insert(key);
+            }
+        }
+    }
+
     /// The trailing segments of one row (TS `getTrailingSegments`):
-    /// `current`, `require sign in`, then the provider.
+    /// `current`, `require sign in`, the retention state of a Vercel AI
+    /// Gateway model, then the provider.
     pub(crate) fn trailing_segments(&self, model: &Model) -> Vec<String> {
         let mut segments: Vec<String> = Vec::new();
         if self.is_current(model) {
@@ -872,6 +936,9 @@ impl ModelPicker {
         }
         if !self.is_configured(model) {
             segments.push("require sign in".to_string());
+        }
+        if let Some(on) = self.zero_data_retention(model) {
+            segments.push(if on { "ZDR" } else { "ZDR off" }.to_string());
         }
         segments.push(model.provider.clone());
         segments

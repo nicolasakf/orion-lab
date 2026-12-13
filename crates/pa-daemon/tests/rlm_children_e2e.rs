@@ -3,7 +3,8 @@
 //! in their own worker processes, appear in the supervisor roster, settle
 //! with an answer the parent roster surfaces, and die on delete
 //! (`rlm.spawn` / `rlm.list_subagents` / `rlm.collect` /
-//! `rlm.delete_subagent` / `rlm.create_session` host surface).
+//! `rlm.delete_subagent` / `rlm.pause_subagents` / `rlm.create_session`
+//! host surface).
 // Pedantic-gate dispositions (fleet-uniform ruling; see this lane's PR for
 // the full rationale).
 // Stack-resident futures by design on the daemon's hot paths; boxing the
@@ -486,6 +487,88 @@ async fn rlm_children_spawn_roster_collect_delete_end_to_end() {
 /// `rlm.create_session`: a resident depth-0 daemon session over the link,
 /// prompted, answering through its worker, and not part of the subagent
 /// roster.
+/// Pausing interrupts a running child's in-flight turn (the Esc path) and
+/// nothing else: the child keeps its session and roster row, settles, and a
+/// later pause skips it because it is no longer running.
+#[tokio::test]
+async fn rlm_pause_subagents_interrupts_the_turn_and_keeps_the_child() {
+    let dir = tempfile::TempDir::new().expect("temp dir");
+    let socket = dir.path().join("daemon.sock");
+    let agent_dir = dir.path().join("agent");
+    std::fs::create_dir_all(&agent_dir).expect("agent dir");
+    let _daemon = spawn_daemon(&socket, &agent_dir);
+    let (mut client, _hello) = Client::connect(&socket);
+    // A response that outlives the test unless the turn is interrupted.
+    let script = dir.path().join("slow-script.json");
+    std::fs::write(
+        &script,
+        json!({ "responses": [ { "text": "never finishes", "delayMs": 600_000 } ] }).to_string(),
+    )
+    .expect("write slow script");
+    let children = children(&socket, &agent_dir, &script, 0);
+
+    let handle = children
+        .spawn(spawn_request("worker-a", "think forever"))
+        .await
+        .expect("spawn");
+    children.notify_turn_done();
+    // Pausing skips a child until its turn is verifiably in flight, so
+    // retry until the first turn is running and the pause lands.
+    let paused = {
+        let deadline = Instant::now() + Duration::from_secs(15);
+        loop {
+            let paused = children
+                .pause_subagents(vec![handle.rlm_child_id.clone()])
+                .await
+                .expect("pause");
+            if !paused.is_empty() {
+                break paused;
+            }
+            assert!(Instant::now() < deadline, "child never became pausable");
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+    };
+    assert_eq!(paused.len(), 1);
+    assert_eq!(paused[0].rlm_child_id, handle.rlm_child_id);
+
+    // The interrupted turn ends: the child settles instead of running for
+    // the scripted ten minutes.
+    let settled = children
+        .collect(vec![handle.rlm_child_id.clone()], 15_000)
+        .await
+        .expect("collect after pause");
+    assert!(settled[0].settled, "{:?}", settled[0]);
+
+    // Unlike delete, the child is still in both rosters.
+    let entries = children.list_subagents().await.expect("list after pause");
+    assert_eq!(entries.len(), 1);
+    assert_eq!(entries[0].rlm_child_id, handle.rlm_child_id);
+    let supervisor_roster = wait_until(Duration::from_secs(10), || {
+        client.send_command("l-pause", &json!({ "type": "list" }));
+        let list = client.read_response("l-pause");
+        list["data"]["sessions"]
+            .as_array()
+            .filter(|sessions| sessions.iter().any(|row| row["runtimeKind"] == "subagent"))
+            .cloned()
+    });
+    assert_eq!(supervisor_roster.len(), 1);
+
+    // A settled child is skipped; an unknown selector is the usual miss.
+    let again = children.pause_subagents(vec![]).await.expect("pause again");
+    assert!(
+        again.is_empty(),
+        "settled children are not paused: {again:?}"
+    );
+    let missing = children
+        .pause_subagents(vec!["ghost".to_string()])
+        .await
+        .expect_err("unknown selector");
+    assert_eq!(
+        missing.to_string(),
+        "No direct RLM subagent matches \"ghost\" in the current parent session"
+    );
+}
+
 #[tokio::test]
 async fn rlm_create_session_spawns_a_prompted_depth_zero_session() {
     let dir = tempfile::TempDir::new().expect("temp dir");

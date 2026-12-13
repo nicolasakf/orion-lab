@@ -29,6 +29,12 @@ impl Worker {
         drop(core);
         let mut value = serde_json::to_value(&state).unwrap_or(Value::Null);
         value["heartbeat"] = Value::Null;
+        // The model picker's zero-data-retention marks (global setting).
+        let settings = pa_core::settings::SettingsManager::create(
+            &self.config.agent_dir,
+            &self.config.agent_dir,
+        );
+        value["zeroDataRetentionOffModels"] = json!(settings.get_zero_data_retention_off_models());
         response_success(None, "get_connection_state", Some(value))
     }
 

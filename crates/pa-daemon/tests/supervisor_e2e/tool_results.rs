@@ -99,7 +99,7 @@ fn tool_result_entries_persisted_and_streamed() {
     assert_eq!(tool_result_message["toolName"], "no-such-tool");
     assert_eq!(
         tool_result_message["content"][0]["text"],
-        "Tool no-such-tool not found"
+        "Tool no-such-tool not found. Available tools: ipython"
     );
     assert_eq!(tool_result_message["isError"], true);
 
@@ -139,7 +139,7 @@ fn tool_result_entries_persisted_and_streamed() {
     assert_eq!(tool_result_entry["message"]["toolCallId"], "call-1");
     assert_eq!(
         tool_result_entry["message"]["content"],
-        serde_json::json!([{ "type": "text", "text": "Tool no-such-tool not found" }])
+        serde_json::json!([{ "type": "text", "text": "Tool no-such-tool not found. Available tools: ipython" }])
     );
     assert_eq!(tool_result_entry["message"]["isError"], true);
     assert!(tool_result_entry["message"]["timestamp"].is_u64());

@@ -91,6 +91,11 @@ registry refresh — live Prime Inference catalog fetch, disk cache at
 `<agent-dir>/prime-inference-models-cache.json`, bundled fallback — then
 the full catalog minus unauthorized private models plus the configured
 providers; the worker create path fires the same refresh at startup), the
+`notifyOnIdle` notice (`idle_notification.rs`: a chat with a client attached
+sends it as an `idle_notification` session event; a chat with none sends an
+`idle_notification` frame that the supervisor broadcasts to every connected
+client, whose terminal posts it, and the daemon posts through `osascript`
+only when no client is connected), the
 agent-roster arms
 (`roster_subscribe`/`roster_unsubscribe` with the full snapshot, live
 `roster_update` pushes keyed by the TS roster `agentId` = session id, and
@@ -121,7 +126,7 @@ Supervisor-backed RLM child sessions
 `rlm.spawn`/`rlm.create_session` create real daemon sessions through the
 worker's supervisor link - one supervised worker process per child - and the
 parent-side registry serves `rlm.list_subagents`/`rlm.collect`/
-`rlm.delete_subagent` with TS-parity selector errors; child model resolution
+`rlm.delete_subagent`/`rlm.pause_subagents` (an `abort` of the child's in-flight turn, no teardown) with TS-parity selector errors; child model resolution
 and thinking-level validation live in `rlm_child_model.rs`; the create
 command carries the RLM recursion identity (`rlmDepth`/`rlmMaxDepth`/
 `parentSessionPath`/`thinking`) so respawned children keep their depth. Per-session model binding: the

@@ -171,7 +171,7 @@ completion messages and session events return through the harness.
 | Builder area | Interface and purpose |
 | --- | --- |
 | Commands and editing | Programmatic bash/edit tools operate on the builder's cwd and filesystem |
-| Recursive agents | rlm.spawn creates named children; model/thinking can inherit; find_models, collect, list_subagents, delete_subagent, create_session, and progress_note support orchestration |
+| Recursive agents | rlm.spawn creates named children; model/thinking can inherit; find_models, collect, list_subagents, delete_subagent, pause_subagents, create_session, and progress_note support orchestration |
 | Agent communication | agent_message.send and agent_observe expose reachable family messaging/status/previews |
 | Skills | Markdown instructions and optional importable Python packages resolve from configured resources and bundled assets |
 | Generic MCP | The pre-imported mcp object handles discovery/calls; enabled server guidance enters the prompt |
@@ -194,6 +194,53 @@ files, configured packages, skill/prompt resources, and overrides. That changes
 project guidance without making bundled environment instructions cwd-dependent.
 Using the home directory therefore loads whatever applicable home/ancestor
 context exists, while drafts and instances remain in the selected data root.
+
+### Use native Mac apps through Codex
+
+The [Codex Computer Use bridge](../scripts/codex_computer_use_mcp.py) is a local
+stdio MCP server for builder sessions. In the ChatGPT desktop app, enable
+**Settings > Computer use > Any App**, grant macOS Accessibility and Screen
+Recording access when prompted, and open a local Codex chat. The bridge uses
+the Codex executable bundled with the app by default.
+
+From the repository root, set up the bridge and register it with Prime Env Harness:
+
+```sh
+uv sync --locked --project prime-agent-runtime
+prime-env-harness mcp add codex-computer-use -- \
+  "$PWD/prime-agent-runtime/.venv/bin/python" \
+  "$PWD/scripts/codex_computer_use_mcp.py"
+```
+
+Start a new builder chat and ask it to use `codex-computer-use` with a specific
+app. For example, ask it to open Calculator, enter `2 + 2`, and inspect the
+result. Choose **Allow for this session** once per app. The bridge remembers
+that approval until its connection closes. Use a vision-capable model when the
+task requires reading a screenshot.
+
+In `ipython`, `mcp.list_tools("codex-computer-use")` lists the available tools.
+Select the app with `open_app`, use the returned accessibility tree to choose
+actions, and call `finish` after observing the outcome. To view a screenshot,
+base64-decode the MCP image block to a temporary file and call `attach_image`:
+
+```python
+from base64 import b64decode
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+server = "codex-computer-use"
+await mcp.call_tool(server, "open_app", {"app": "com.apple.calculator"})
+image = (await mcp.call_tool(server, "screenshot"))[0]
+with TemporaryDirectory() as directory:
+    path = Path(directory) / "calculator-image"
+    path.write_bytes(b64decode(image["data"]))
+    print(await attach_image(str(path)))
+```
+
+The bridge depends on Codex's app-server protocol and desktop plugin. If an app
+update breaks discovery, check that `cua_repl` is enabled in the desktop app's
+bundled `codex mcp list`. Pass `--codex /absolute/path/to/codex` after the bridge
+script to select a different Codex executable.
 
 ### Prompt assembly
 

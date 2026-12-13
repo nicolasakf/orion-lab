@@ -11,3 +11,4 @@ tests-*.log
 test-compile-*.log
 
 .DS_Store
+/.agents/unity/state.json

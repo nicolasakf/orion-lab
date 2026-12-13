@@ -90,9 +90,9 @@ async fn engine_runs_tool_loop_and_persists() {
 
     // The system prompt is the layered assembly: static core layer
     // first, dynamic tail after.
-    assert!(engine.system_prompt.starts_with("# prime-agent harness"));
+    assert!(engine.system_prompt().starts_with("# prime-agent harness"));
     assert!(engine
-        .system_prompt
+        .system_prompt()
         .contains("Recursive agent depth: 0 (root)"));
 
     let outcome = engine
@@ -188,9 +188,91 @@ async fn spawned_child_prompt_stamps_its_depth() {
     .unwrap();
 
     assert!(engine
-        .system_prompt
+        .system_prompt()
         .contains("Recursive agent depth: 2 (not root)"));
-    assert!(!engine.system_prompt.contains("depth: 0 (root)"));
+    assert!(!engine.system_prompt().contains("depth: 0 (root)"));
+}
+
+/// A live model switch re-derives what the session knows about the model it
+/// runs: the prompt's image-input line (and the per-model layer it keys on),
+/// the prompt the agent actually sends, and `model.info`.
+#[tokio::test]
+async fn model_switch_rebuilds_the_prompt_and_model_facts() {
+    let agent_model = pa_agent::types::Model {
+        id: "m".into(),
+        name: "m".into(),
+        api: "test".into(),
+        provider: "test".into(),
+        base_url: "http://localhost".into(),
+        reasoning: false,
+        cost: pa_agent::types::UsageCost::default(),
+        context_window: 1_000,
+        max_tokens: 100,
+    };
+    let registry_model = |id: &str, input: serde_json::Value| -> pa_types::ai::Model {
+        serde_json::from_value(serde_json::json!({
+            "id": id, "name": id, "api": "test", "provider": "test",
+            "baseUrl": "http://localhost", "reasoning": false, "input": input,
+            "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 },
+            "contextWindow": 200_000, "maxTokens": 4_000
+        }))
+        .expect("registry model")
+    };
+    let text_only = registry_model("text-only", serde_json::json!(["text"]));
+    let with_vision = registry_model("with-vision", serde_json::json!(["text", "image"]));
+    let provider = Arc::new(ScriptedProvider::new(agent_model.clone()));
+    let tmp = tempfile::tempdir().unwrap();
+    let cwd = tmp.path().join("project");
+    std::fs::create_dir_all(&cwd).unwrap();
+    let engine = create_session(SessionEngineConfig {
+        cron_store: None,
+        queued_steering_probe: None,
+        image_model_router: None,
+        steering_mode: None,
+        follow_up_mode: None,
+        cwd,
+        agent_dir: tmp.path().join("agent"),
+        mcp_manager: None,
+        model: Some(agent_model),
+        thinking_level: None,
+        stream_fn: Some(provider.stream_fn()),
+        tools: vec![bridge_tool(echo_definition())],
+        custom_system_prompt: None,
+        prompt_guidelines: vec![],
+        generic_mcp_servers: vec![],
+        allow_recursion: None,
+        session_manager: None,
+        extra_host_handlers: None,
+        conversation_log_path: None,
+        additional_skill_paths: vec![],
+        additional_prompt_paths: vec![],
+        extra_builtin_skill_overrides: vec![],
+        rlm_subagent_host: None,
+        rlm_depth: None,
+        telemetry: None,
+        model_info: Some(text_only),
+        on_background_work_settled: None,
+        prewarm_ipython_kernel: None,
+        queued_goal_context_purge: None,
+    })
+    .await
+    .unwrap();
+    assert!(engine
+        .system_prompt()
+        .contains("this model cannot see images"));
+
+    engine.update_model_facts(&with_vision).await;
+
+    let prompt = engine.system_prompt();
+    assert!(prompt.contains("this model can see images"));
+    assert!(!prompt.contains("cannot see images"));
+    assert_eq!(engine.session.agent().state().await.system_prompt, prompt);
+    let bound = engine.turn_boundary.bound().expect("bound runtime");
+    assert_eq!(bound.model_info.id, "with-vision");
+    assert!(bound
+        .model_info
+        .input
+        .contains(&pa_types::ai::ModelInput::Image));
 }
 
 /// The login chain's prompt-gating end to end at the engine level: a
@@ -279,7 +361,7 @@ async fn oauth_creds_unlock_generic_mcp_gating_in_new_sessions() {
     let engine = create_session(config(&cwd, &agent_dir, provider.stream_fn()))
         .await
         .unwrap();
-    assert!(!engine.system_prompt.contains("# Generic MCP Connections"));
+    assert!(!engine.system_prompt().contains("# Generic MCP Connections"));
 
     // The persisted credential begin_login leaves behind (the TS
     // McpCredentials shape, endpoint-bound).
@@ -309,7 +391,7 @@ async fn oauth_creds_unlock_generic_mcp_gating_in_new_sessions() {
     let engine = create_session(config(&cwd, &agent_dir, provider.stream_fn()))
         .await
         .unwrap();
-    assert!(!engine.system_prompt.contains("# Generic MCP Connections"));
+    assert!(!engine.system_prompt().contains("# Generic MCP Connections"));
 
     // The endpoint-bound credential unlocks the prompt guidance in the
     // next session the engine builds.
@@ -317,8 +399,8 @@ async fn oauth_creds_unlock_generic_mcp_gating_in_new_sessions() {
     let engine = create_session(config(&cwd, &agent_dir, provider.stream_fn()))
         .await
         .unwrap();
-    assert!(engine.system_prompt.contains("# Generic MCP Connections"));
-    assert!(engine.system_prompt.contains("`fixture-oauth`"));
+    assert!(engine.system_prompt().contains("# Generic MCP Connections"));
+    assert!(engine.system_prompt().contains("`fixture-oauth`"));
 }
 
 #[tokio::test]

@@ -17,6 +17,7 @@ pub use catalog_chain::{
 /// and auth-change wiring selects it; pa-daemon's runtime surface goes
 /// through pa-core, so the trigger rides this re-export).
 pub use pa_models::RefreshTrigger;
+pub use zero_data_retention::apply_zero_data_retention_settings;
 
 pub mod allowlist;
 pub(crate) mod catalog_chain;
@@ -28,6 +29,7 @@ pub(crate) mod private_auth;
 pub(crate) mod registry;
 pub(crate) mod resolver;
 pub(crate) mod session_restore;
+mod zero_data_retention;
 
 pub use custom::{
     apply_model_override, load_custom_models, merge_compat, parse_models_config,

@@ -85,6 +85,7 @@ const TS_DAEMON_COMMAND_TYPES: &[&str] = &[
     "set_model",
     "cycle_model",
     "set_scoped_models",
+    "set_model_zero_data_retention",
     "set_thinking_level",
     "cycle_thinking_level",
     "set_service_tier",
@@ -362,6 +363,10 @@ const WIRE_FIXTURES: &[(&str, &str)] = &[
     (
         "set_scoped_models",
         r#"{"type": "set_scoped_models", "activeSessionId": "sess", "scopedModels": [ ]}"#,
+    ),
+    (
+        "set_model_zero_data_retention",
+        r#"{"type": "set_model_zero_data_retention", "activeSessionId": "sess", "provider": "prov", "modelId": "m", "enabled": false}"#,
     ),
     (
         "set_thinking_level",

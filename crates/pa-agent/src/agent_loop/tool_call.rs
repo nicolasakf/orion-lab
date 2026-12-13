@@ -32,8 +32,17 @@ pub(crate) async fn prepare_tool_call(
         .iter()
         .find(|t| t.name() == tool_call.name)
     else {
+        let available = current_context
+            .tools
+            .iter()
+            .map(|t| t.name())
+            .collect::<Vec<_>>()
+            .join(", ");
         return Preparation::Immediate {
-            result: AgentToolResult::error(format!("Tool {} not found", tool_call.name)),
+            result: AgentToolResult::error(format!(
+                "Tool {} not found. Available tools: {available}",
+                tool_call.name
+            )),
             is_error: true,
         };
     };

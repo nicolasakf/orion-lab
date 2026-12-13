@@ -221,7 +221,7 @@ async fn gateway_messages_request_carries_the_only_restriction() {
     .await;
     assert_eq!(
         body["providerOptions"],
-        json!({ "gateway": { "only": ["relace"] } })
+        json!({ "gateway": { "zeroDataRetention": true, "only": ["relace"] } })
     );
 }
 
@@ -234,7 +234,7 @@ async fn gateway_messages_request_keeps_only_and_order_separate() {
     .await;
     assert_eq!(
         body["providerOptions"],
-        json!({ "gateway": { "only": ["a"], "order": ["b", "a"] } })
+        json!({ "gateway": { "zeroDataRetention": true, "only": ["a"], "order": ["b", "a"] } })
     );
 }
 
@@ -246,8 +246,15 @@ async fn non_gateway_messages_request_has_no_provider_options() {
     )
     .await;
     let plain = wire_request_body("", None).await;
-    let gateway_without_routing = wire_request_body("/ai-gateway.vercel.sh", None).await;
     assert_eq!(routed, plain);
-    assert_eq!(gateway_without_routing, plain);
     assert!(plain.get("providerOptions").is_none());
+}
+
+#[tokio::test]
+async fn gateway_messages_request_asks_for_zero_data_retention_by_default() {
+    let body = wire_request_body("/ai-gateway.vercel.sh", None).await;
+    assert_eq!(
+        body["providerOptions"],
+        json!({ "gateway": { "zeroDataRetention": true } })
+    );
 }

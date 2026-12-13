@@ -275,6 +275,19 @@ impl SessionUi {
         }
     }
 
+    /// Posts the daemon's "waiting for you" notice through this terminal
+    /// (`notifyOnIdle`) and reports the outcome (`idle_notification`
+    /// feature). The notice reaches the client as an `idle_notification`
+    /// session event for the chat it is attached to, or as the daemon-wide
+    /// `idle_notification` broadcast for a chat no client is attached to.
+    fn post_idle_notification(&mut self, title: &str, body: &str) {
+        let outcome = match crate::desktop_notification::post(title, body) {
+            Ok(()) => "completed",
+            Err(_) => "failed",
+        };
+        self.track_feature_outcome("idle_notification", outcome, None);
+    }
+
     pub(crate) fn apply_client_event(&mut self, event: DaemonClientEvent, view: &mut AgentView) {
         match event {
             DaemonClientEvent::SessionEvent {
@@ -308,14 +321,10 @@ impl SessionUi {
                     self.track_feature_outcome("environment_private_response", "completed", None);
                 }
                 if event["type"] == "idle_notification" {
-                    let outcome = match crate::desktop_notification::post(
+                    self.post_idle_notification(
                         event["title"].as_str().unwrap_or_default(),
                         event["body"].as_str().unwrap_or_default(),
-                    ) {
-                        Ok(()) => "completed",
-                        Err(_) => "failed",
-                    };
-                    self.track_feature_outcome("idle_notification", outcome, None);
+                    );
                 }
                 self.apply_environment_event(&event, view);
                 if let Some(update) = event_to_update(&event) {
@@ -426,6 +435,12 @@ impl SessionUi {
             // (`apply_model_catalog` keeps the selection), no flicker.
             DaemonClientEvent::ModelCatalogChanged => {
                 self.spawn_model_catalog_refresh();
+            }
+            // A chat no client was attached to went idle (`notifyOnIdle`):
+            // the notice posts through this terminal, so the terminal app
+            // owns the banner and a click lands back here.
+            DaemonClientEvent::IdleNotification { title, body } => {
+                self.post_idle_notification(&title, &body);
             }
             // A worker replacement superseded the id this client holds:
             // the interactive loop re-attaches to the session's current id

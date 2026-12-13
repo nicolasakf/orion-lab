@@ -20,8 +20,10 @@ pub const DAEMON_PROTOCOL_VERSION: u64 = 7;
 /// (TS #2506's field, landing ahead of TS main: the Rust deletion lifecycle
 /// captures the tombstoned child's usage durably before any unlink, so the
 /// field is populated where TS's open PR reads a removed path).
-pub const DAEMON_SCHEMA_REVISION: u64 = 31;
-pub const DAEMON_SCHEMA_ID: &str = "protocol-7-schema-31-generate-session-title";
+/// Revision 32 adds `set_model_zero_data_retention` and the
+/// `zeroDataRetentionOffModels` connection-state field.
+pub const DAEMON_SCHEMA_REVISION: u64 = 32;
+pub const DAEMON_SCHEMA_ID: &str = "protocol-7-schema-32-model-zero-data-retention";
 
 pub type DaemonClientId = String;
 pub type DaemonCommandId = String;
@@ -185,10 +187,10 @@ mod tests {
     fn protocol_constants_match_ts() {
         assert_eq!(DAEMON_PROTOCOL_NAME, "prime-agent.daemon");
         assert_eq!(DAEMON_PROTOCOL_VERSION, 7);
-        assert_eq!(DAEMON_SCHEMA_REVISION, 31);
+        assert_eq!(DAEMON_SCHEMA_REVISION, 32);
         assert_eq!(
             DAEMON_SCHEMA_ID,
-            "protocol-7-schema-31-generate-session-title"
+            "protocol-7-schema-32-model-zero-data-retention"
         );
         assert_eq!(DAEMON_UPDATE_RESTART_FORMAT_VERSION, 1);
     }

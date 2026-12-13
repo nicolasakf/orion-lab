@@ -116,7 +116,19 @@ pub(super) fn render(
         lines.push(no_match_row(theme, width, "No matching models"));
     } else if let Some(model) = picker.selected_model().cloned() {
         if picker.detail_rows() > 0 {
-            lines.extend(detail_lines(theme, width, &model));
+            let retention = picker
+                .zero_data_retention(&model)
+                .map(|on| retention_line(theme, width, kb, on));
+            let mut details = detail_lines(theme, width, &model);
+            if let Some(retention) = retention {
+                // The wide block ends in a blank spacer row, which the
+                // retention line takes, so the frame keeps its height.
+                if width >= 58 {
+                    details.pop();
+                }
+                details.push(retention);
+            }
+            lines.extend(details);
         }
     }
 
@@ -306,6 +318,21 @@ fn detail_lines(theme: &Theme, width: usize, model: &Model) -> Vec<Line> {
             crate::width::truncate_line(&line, width, "\u{2026}")
         })
         .collect()
+}
+
+/// The selected Gateway model's zero-data-retention state and the key that
+/// flips it, under the price block.
+fn retention_line(theme: &Theme, width: usize, kb: &KeybindingsManager, on: bool) -> Line {
+    let mut line = vec![
+        theme.fg_span(ThemeColor::Muted, " Zero data retention: "),
+        Span::raw(if on { "on" } else { "off" }),
+    ];
+    if let Some(key) = kb.first_key("app.model.toggleZeroDataRetention") {
+        line.push(theme.fg_span(ThemeColor::Muted, " \u{b7} "));
+        line.push(theme.fg_span(ThemeColor::Dim, format_key_text(&key)));
+        line.push(theme.fg_span(ThemeColor::Muted, if on { " turn off" } else { " turn on" }));
+    }
+    crate::width::truncate_line(&line, width, "\u{2026}")
 }
 
 /// The trailing key hint (TS `ConfigurationMenuComponent.render`): the

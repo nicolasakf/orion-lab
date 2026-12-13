@@ -466,6 +466,37 @@ impl Worker {
         response_success(None, "set_scoped_models", None)
     }
 
+    /// `set_model_zero_data_retention { provider, modelId, enabled }`: save
+    /// the model's choice in the global settings. Every process reads the
+    /// setting per request, so no live model needs rebuilding.
+    pub(crate) fn handle_set_model_zero_data_retention(&self, payload: &Value) -> DaemonResponse {
+        let command = "set_model_zero_data_retention";
+        if let Err(response) = self.require_created(command) {
+            return response;
+        }
+        let field = |name: &str| payload.get(name).and_then(Value::as_str);
+        let (Some(provider), Some(model_id), Some(enabled)) = (
+            field("provider"),
+            field("modelId"),
+            payload.get("enabled").and_then(Value::as_bool),
+        ) else {
+            return response_failure(
+                None,
+                command,
+                "set_model_zero_data_retention requires provider, modelId, and enabled",
+                None,
+            );
+        };
+        let cwd = self.core.lock().unwrap().cwd.clone();
+        let mut settings = pa_core::settings::SettingsManager::create(&cwd, &self.config.agent_dir);
+        if let Err(error) =
+            settings.set_zero_data_retention(&format!("{provider}/{model_id}"), enabled)
+        {
+            return response_failure(None, command, &error.to_string(), None);
+        }
+        response_success(None, command, None)
+    }
+
     /// `cycle_thinking_level` (TS `session.cycleThinkingLevel`): models
     /// without reasoning answer success with `null` data; reasoning models
     /// cycle through their supported levels (the same durable-row and

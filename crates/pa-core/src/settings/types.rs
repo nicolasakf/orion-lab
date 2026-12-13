@@ -373,6 +373,9 @@ pub struct Settings {
     pub terminal: Option<TerminalSettings>,
     pub images: Option<ImageSettings>,
     pub enabled_models: Option<Vec<String>>,
+    /// Vercel AI Gateway models (`provider/id`) the user turned zero data
+    /// retention off for. Every other Gateway model asks for it.
+    pub zero_data_retention_off_models: Option<Vec<String>>,
     /// Rust-only daemon-level model allowlist: model patterns (the
     /// `--models` CLI scope grammar) the daemon may resolve to. Enforced at
     /// the daemon's model-resolution seams (`set_model`, RLM child-model

@@ -317,6 +317,13 @@ pub const APP_KEYBINDINGS: &[(&str, KeybindingDefinition)] = &[
         ),
     ),
     (
+        "app.model.toggleZeroDataRetention",
+        def!(
+            &["alt+z"],
+            "Turn zero data retention on or off for the selected Vercel AI Gateway model"
+        ),
+    ),
+    (
         "app.model.moveScopedUp",
         def!(&["alt+up"], "Move the selected scoped model earlier"),
     ),

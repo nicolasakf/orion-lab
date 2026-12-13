@@ -108,7 +108,7 @@ async fn apply_model_selection(
         // The turn-boundary model facts follow the switch: `model.info`
         // and the context window the usage estimate reads must report
         // the model the session NOW runs, not the assembly-time one.
-        handle.engine.update_model_facts(model);
+        handle.engine.update_model_facts(model).await;
         let persistence = handle.engine.session.shared_persistence();
         let mut manager = persistence.lock().await;
         let _ = manager.append_model_change(&model.provider, &model.id);

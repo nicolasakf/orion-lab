@@ -172,6 +172,11 @@ pub trait RlmSubagentHost: Send + Sync {
     fn list_subagents(&self) -> RlmHostFuture<Vec<RlmSubagentEntry>>;
     /// Delete one running or retained direct child.
     fn delete_subagent(&self, target: String) -> RlmHostFuture<RlmDeleteSubagentResult>;
+    /// Interrupt the in-flight turn of the selected direct children (every
+    /// direct child when `targets` is empty), exactly as Esc does in the
+    /// child's own session. The children stay registered and alive; settled
+    /// children are skipped. Returns the rows of the children interrupted.
+    fn pause_subagents(&self, targets: Vec<String>) -> RlmHostFuture<Vec<RlmSubagentEntry>>;
     /// Typed fan-in of child results; a timeout returns snapshots, never errors.
     fn collect(&self, targets: Vec<String>, timeout_ms: u64) -> RlmHostFuture<Vec<RlmChildResult>>;
 }
@@ -204,6 +209,16 @@ impl RlmSubagentHost for NoRlmChildren {
             anyhow::bail!(
                 "No direct RLM subagent matches \"{target}\" in the current parent session"
             );
+        })
+    }
+    fn pause_subagents(&self, targets: Vec<String>) -> RlmHostFuture<Vec<RlmSubagentEntry>> {
+        Box::pin(async move {
+            match targets.first() {
+                Some(target) => anyhow::bail!(
+                    "No direct RLM subagent matches \"{target}\" in the current parent session"
+                ),
+                None => Ok(Vec::new()),
+            }
         })
     }
     fn collect(
@@ -323,6 +338,7 @@ pub fn register_rlm_host_handlers(handlers: &mut HostRequestHandlers, bridge: &A
     register_create_session(handlers, bridge);
     register_list_subagents(handlers, bridge);
     register_delete_subagent(handlers, bridge);
+    register_pause_subagents(handlers, bridge);
     register_collect(handlers, bridge);
 }
 
@@ -552,6 +568,40 @@ fn register_delete_subagent(handlers: &mut HostRequestHandlers, bridge: &Arc<Rlm
     );
 }
 
+fn register_pause_subagents(handlers: &mut HostRequestHandlers, bridge: &Arc<RlmHostBridge>) {
+    let host = Arc::clone(&bridge.host);
+    handlers.register(
+        "rlm.pause_subagents",
+        host_handler(move |payload| {
+            let host = Arc::clone(&host);
+            Box::pin(async move {
+                let targets = match payload.data.get("targets") {
+                    None | Some(Value::Null) => Vec::new(),
+                    Some(Value::Array(items)) => {
+                        let mut targets = Vec::with_capacity(items.len());
+                        for item in items {
+                            let Some(target) = item
+                                .as_str()
+                                .map(str::trim)
+                                .filter(|target| !target.is_empty())
+                            else {
+                                anyhow::bail!(
+                                    "rlm.pause_subagents targets must be non-empty strings"
+                                );
+                            };
+                            targets.push(target.to_string());
+                        }
+                        targets
+                    }
+                    Some(_) => anyhow::bail!("rlm.pause_subagents targets must be an array"),
+                };
+                let subagents = host.pause_subagents(targets).await?;
+                Ok(json!({ "subagents": subagents }))
+            })
+        }),
+    );
+}
+
 fn register_collect(handlers: &mut HostRequestHandlers, bridge: &Arc<RlmHostBridge>) {
     let host = Arc::clone(&bridge.host);
     handlers.register(
@@ -733,6 +783,29 @@ mod tests {
                     },
                     outcome: Some("deleted"),
                 })
+            })
+        }
+        fn pause_subagents(&self, targets: Vec<String>) -> RlmHostFuture<Vec<RlmSubagentEntry>> {
+            let recorded = Arc::clone(&self.targets);
+            Box::pin(async move {
+                recorded.lock().await.extend(targets);
+                Ok(vec![RlmSubagentEntry {
+                    rlm_child_id: "sub-1".into(),
+                    active_session_id: Some("live-2".into()),
+                    session_id: Some("s-2".into()),
+                    session_name: "worker".into(),
+                    session_dir: "/tmp/sub-1".into(),
+                    status: "running",
+                    activity: None,
+                    tool_use_count: None,
+                    duration_ms: None,
+                    answer_preview: None,
+                    replied_since_task: None,
+                    progress_note: None,
+                    label: None,
+                    last_activity_at: None,
+                    activity_stale_ms: None,
+                }])
             })
         }
         fn collect(
@@ -1242,6 +1315,55 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn pause_subagents_forwards_trimmed_targets_and_validates_shape() {
+        let dir = tempfile::TempDir::new().unwrap();
+        let host = RecordingHost::new();
+        let targets = Arc::clone(&host.targets);
+        let wiring = wired(dir.path(), Some(host));
+        let paused = call(
+            &wiring,
+            "rlm.pause_subagents",
+            json!({ "targets": ["  sub-1  ", "worker"] }),
+        )
+        .await
+        .unwrap();
+        assert_eq!(paused["subagents"][0]["rlm_child_id"], "sub-1");
+        assert_eq!(paused["subagents"][0]["status"], "running");
+        assert_eq!(
+            *targets.lock().await,
+            vec!["sub-1".to_string(), "worker".to_string()]
+        );
+        // Absent targets select every child.
+        targets.lock().await.clear();
+        call(&wiring, "rlm.pause_subagents", json!({}))
+            .await
+            .unwrap();
+        assert_eq!(*targets.lock().await, Vec::<String>::new());
+        let error = call(
+            &wiring,
+            "rlm.pause_subagents",
+            json!({ "targets": "sub-1" }),
+        )
+        .await
+        .unwrap_err();
+        assert_eq!(
+            error.to_string(),
+            "rlm.pause_subagents targets must be an array"
+        );
+        let error = call(
+            &wiring,
+            "rlm.pause_subagents",
+            json!({ "targets": ["sub-1", " "] }),
+        )
+        .await
+        .unwrap_err();
+        assert_eq!(
+            error.to_string(),
+            "rlm.pause_subagents targets must be non-empty strings"
+        );
+    }
+
+    #[tokio::test]
     async fn no_host_session_reports_empty_roster_and_selector_misses() {
         let dir = tempfile::TempDir::new().unwrap();
         let wiring = wired(dir.path(), None);
@@ -1261,6 +1383,21 @@ mod tests {
         let error = call(&wiring, "rlm.delete_subagent", json!({ "target": "ghost" }))
             .await
             .unwrap_err();
+        assert_eq!(
+            error.to_string(),
+            "No direct RLM subagent matches \"ghost\" in the current parent session"
+        );
+        let paused = call(&wiring, "rlm.pause_subagents", json!({}))
+            .await
+            .unwrap();
+        assert_eq!(paused, json!({ "subagents": [] }));
+        let error = call(
+            &wiring,
+            "rlm.pause_subagents",
+            json!({ "targets": ["ghost"] }),
+        )
+        .await
+        .unwrap_err();
         assert_eq!(
             error.to_string(),
             "No direct RLM subagent matches \"ghost\" in the current parent session"

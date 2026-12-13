@@ -92,7 +92,7 @@ async fn participant_tools_ignore_builder_resources_and_persist_actions() {
             && engine.agents_files.is_empty()
             && engine.prompt_templates.is_empty()
     );
-    assert!(!engine.system_prompt.contains("BUILDER_"));
+    assert!(!engine.system_prompt().contains("BUILDER_"));
     let names: Vec<_> = engine
         .session
         .agent()
@@ -201,7 +201,7 @@ async fn seat_prompts_carry_each_instances_resolved_setup() {
         )
         .await
         .unwrap();
-        prompts.push(engine.system_prompt.clone());
+        prompts.push(engine.system_prompt());
         instance.leave().await.unwrap();
     }
     let rendered = |config: &str| {

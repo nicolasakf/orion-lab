@@ -151,16 +151,14 @@ pub(crate) fn build_params(
     // field. Routing is read from the raw compat object: the Anthropic compat
     // struct does not carry it, so a typed view would drop it.
     if model.base_url.contains("ai-gateway.vercel.sh") {
-        if let Some(options) = model
+        let routing = model
             .compat
             .as_ref()
             .and_then(|compat| compat.raw.get("vercelGatewayRouting"))
             .and_then(|routing| {
                 serde_json::from_value::<VercelGatewayRouting>(routing.clone()).ok()
-            })
-            .as_ref()
-            .and_then(gateway_routing::provider_options)
-        {
+            });
+        if let Some(options) = gateway_routing::provider_options(model, routing.as_ref()) {
             params.insert("providerOptions".into(), options);
         }
     }

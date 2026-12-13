@@ -1563,6 +1563,11 @@ const TUI_EVENTS: &[EventRule] = &[
         ],
     },
     EventRule {
+        name: "tui model zdr toggled",
+        since: 2,
+        properties: &[("enabled", required(boolean()))],
+    },
+    EventRule {
         name: "tui prompt stash",
         since: 1,
         properties: &[

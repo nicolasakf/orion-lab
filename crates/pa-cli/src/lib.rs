@@ -237,6 +237,7 @@ fn main_impl(args: &[String], runtime: &dyn mode::Runtime) -> Result<i32, String
     }
 
     let agent_dir = crate::config::get_agent_dir();
+    pa_core::models::apply_zero_data_retention_settings(agent_dir.clone());
     // Telemetry opt-in resolution (TS main.ts): env override, then settings.
     // The runtime config only carries the disabled case.
     let telemetry_disabled = crate::mode::telemetry_disabled(

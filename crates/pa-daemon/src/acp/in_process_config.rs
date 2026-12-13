@@ -341,6 +341,9 @@ async fn apply_in_process_model_switch(
     // it persists, so a failed write rejects with the switched session
     // applied, never a split one).
     *mode.model.lock().await = Some(model.clone());
+    // The facts derived from the model (`model.info`, the prompt's
+    // image-input line) follow the switch too.
+    mode.engine.update_model_facts(&model).await;
     // TS `session.setModel` persists the default provider/model so the
     // next session starts on the switched model. The settings store is
     // file-backed (reads, an atomic write, and lock-contention retries

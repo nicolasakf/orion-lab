@@ -1,5 +1,9 @@
 //! Desktop notification posted when a top-level chat goes idle (the
-//! `notifyOnIdle` setting). macOS only; other platforms do nothing.
+//! `notifyOnIdle` setting). A client attached to the chat posts it through
+//! its terminal; for a chat no client is attached to, the supervisor hands
+//! it to every connected client, and only when none is connected does the
+//! daemon post it itself. macOS only for the daemon post; other platforms do
+//! nothing.
 
 use crate::worker::{QueuePriority, QueuedItem};
 
@@ -35,8 +39,9 @@ pub(crate) fn idle_notification_title(chat_name: Option<&str>, cwd: &str) -> Str
 }
 
 /// Posts the "waiting for you" notification through `osascript`, for a
-/// session no client is attached to (an attached client posts it through
-/// its own terminal instead, so the notice comes from that app). Fire and
+/// daemon with no connected client (a connected client posts it through its
+/// own terminal instead, so the notice comes from that app: `osascript`
+/// notices are attributed to Script Editor, which a click opens). Fire and
 /// forget: a failed spawn is logged, never surfaced to the session.
 pub(crate) fn post_idle_notification(title: &str) {
     if !cfg!(target_os = "macos") {

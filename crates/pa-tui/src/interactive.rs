@@ -287,6 +287,9 @@ pub trait InteractionTelemetry: Send + Sync {
         action: &'static str,
         scoped: bool,
     ) -> Pin<Box<dyn Future<Output = ()> + Send + '_>>;
+    /// The model picker turned a model's zero data retention on or off
+    /// (`tui model zdr toggled`).
+    fn model_zdr_toggled(&self, enabled: bool) -> Pin<Box<dyn Future<Output = ()> + Send + '_>>;
     /// An agents-view action ran (`tui agents action`): `action` is
     /// `program_shown` (the ctrl+o toggle turned a spawn program on) or
     /// `renamed` (a rename landed) — primitives only, no prompt,

@@ -1,6 +1,6 @@
 ---
 name: mcp
-description: "Default for web research: use Exa's public MCP directly without API-key setup or a Prime Env Harness connection. Also use external MCP services through Prime Env Harness connections. Respect Exa's anonymous rate limits."
+description: "Use external MCP services through Prime Env Harness connections, or call public remote MCP servers directly over Streamable HTTP. Exa's public MCP is the web-research fallback when `websearch` (Brave) fails; respect its anonymous rate limits."
 ---
 
 # MCP Services
@@ -9,15 +9,15 @@ Prime Env Harness MCP services use the pre-imported `mcp` module. Public remote 
 servers can also be called directly over Streamable HTTP from the Python kernel;
 they do not need a Prime Env Harness connection or catalog entry.
 
-## Exa: default for web research
+## Exa: fallback for web research
 
-For ordinary web research, use public Exa rather than the optional Serper
-`websearch` callable or a Google search API. Only use another search provider
-when the user explicitly requests it. Do not request Serper or Google API setup
-for ordinary web research. If Exa is unavailable or rate-limited, report the
-limitation instead of silently switching providers or starting credential setup.
+Web research starts with the `websearch` callable (Brave); see
+[the websearch skill](../websearch/SKILL.md). Use public Exa only when
+`websearch` fails (rate limit, exhausted quota, outage) or reports that Brave is not
+set up. Do not request Serper or Google API setup. If Exa is also unavailable or
+rate-limited, report both failures instead of starting credential setup.
 
-Use Exa's public endpoint, `https://mcp.exa.ai/mcp`, directly for web research.
+Use Exa's public endpoint, `https://mcp.exa.ai/mcp`, directly for this fallback.
 Do not check `mcp.list_connections()` first or ask the user to connect Exa. The
 endpoint supports anonymous casual use and is rate-limited. Discover its current
 tool schemas with `tools/list` before calling; the server currently exposes
@@ -30,8 +30,8 @@ is a real gap, batch known URLs into one fetch, and keep the number of tool call
 small. The current server source uses defaults of 2 tool calls per second and 50
 per day, keyed by IP; deployment limits can differ. Protocol calls such as
 `initialize` and `tools/list` do not count. On HTTP 429, stop tool calls and
-report the limit. Do not automatically retry or switch providers; report any
-`Retry-After` value so the user knows when access may become available.
+report the limit. Do not automatically retry; report any `Retry-After` value so
+the user knows when access may become available.
 
 For sustained use, an Exa API key can be sent in the `x-api-key` request header.
 Prefer the header to a query parameter so the key does not appear in URLs or

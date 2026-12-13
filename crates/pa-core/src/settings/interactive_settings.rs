@@ -375,6 +375,33 @@ impl SettingsManager {
         self.save_global_scope()
     }
 
+    /// `zeroDataRetentionOffModels`: the `provider/id` keys whose Vercel AI
+    /// Gateway requests do not ask for zero data retention. Global scope
+    /// only, so a project settings file can never turn retention back on.
+    #[must_use]
+    pub fn get_zero_data_retention_off_models(&self) -> Vec<String> {
+        self.global()
+            .zero_data_retention_off_models
+            .clone()
+            .unwrap_or_default()
+    }
+
+    /// Remember one model's zero-data-retention choice (`key` is
+    /// `provider/id`). Writes the global scope.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the global settings scope cannot be saved.
+    pub fn set_zero_data_retention(&mut self, key: &str, enabled: bool) -> Result<()> {
+        let mut off = self.get_zero_data_retention_off_models();
+        off.retain(|model| model != key);
+        if !enabled {
+            off.push(key.to_string());
+        }
+        self.global_mut().zero_data_retention_off_models = (!off.is_empty()).then_some(off);
+        self.save_global_scope()
+    }
+
     /// `titleModel` setter; `None` clears it. Writes the global scope.
     ///
     /// # Errors

@@ -856,6 +856,18 @@ pub enum DaemonCommand {
         #[serde(flatten)]
         rest: JsonMap,
     },
+    /// Remember whether one Vercel AI Gateway model's requests ask for zero
+    /// data retention (a global setting, effective on the next request).
+    SetModelZeroDataRetention {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        id: Option<String>,
+        active_session_id: String,
+        provider: String,
+        model_id: String,
+        enabled: bool,
+        #[serde(flatten)]
+        rest: JsonMap,
+    },
     SetThinkingLevel {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         id: Option<String>,

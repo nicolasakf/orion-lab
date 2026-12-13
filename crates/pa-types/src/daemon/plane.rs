@@ -72,6 +72,7 @@ pub fn command_plane(command_type: &str) -> DaemonCommandPlane {
         | "set_model"
         | "cycle_model"
         | "set_scoped_models"
+        | "set_model_zero_data_retention"
         | "set_thinking_level"
         | "set_service_tier"
         | "cycle_thinking_level"

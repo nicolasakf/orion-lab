@@ -17,6 +17,18 @@ locks, credentials, settings, sessions, definitions, and instances are independe
 of any Prime Agent installation. The inherited `prime-agent` binary still builds from this
 workspace but is not a supported product.
 
+## Zero data retention on Vercel AI Gateway
+
+Requests to Vercel AI Gateway models ask for zero data retention
+(`providerOptions.gateway.zeroDataRetention: true`) unless you turn it off for
+that model. In `/model`, highlight a Gateway model and press Option+Z (Alt+Z) to
+turn it off or back on; the row shows `ZDR` or `ZDR off`. The choice is saved
+per model in the global `zeroDataRetentionOffModels` setting and applies to the
+next request of every session. A model with no zero-data-retention provider
+fails while it is on. Gateway models configured with another API than
+`openai-completions` or `anthropic-messages` show no state and send no request
+for it.
+
 ## Local development
 
 From this checkout, launch with:

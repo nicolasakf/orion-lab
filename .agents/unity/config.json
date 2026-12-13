@@ -1,0 +1,290 @@
+{
+  "version": 1,
+  "targets": {
+    "codex": {
+      "id": "codex",
+      "userPath": "~/.agents/skills",
+      "projectPath": ".agents/skills",
+      "userRules": [
+        {
+          "source": "AGENTS.md",
+          "target": "~/.codex/AGENTS.md"
+        },
+        {
+          "source": "MEMORY.md",
+          "target": "~/.codex/MEMORY.md"
+        }
+      ],
+      "projectRules": [
+        {
+          "source": "AGENTS.md",
+          "target": "AGENTS.md"
+        }
+      ],
+      "enabled": {
+        "user": true,
+        "project": true
+      },
+      "builtIn": true
+    },
+    "orion": {
+      "id": "orion",
+      "userPath": "~/.agents/skills",
+      "projectPath": ".agents/skills",
+      "enabled": {
+        "user": false,
+        "project": false
+      },
+      "builtIn": true
+    },
+    "claude": {
+      "id": "claude",
+      "userPath": "~/.claude/skills",
+      "projectPath": ".claude/skills",
+      "userRules": [
+        {
+          "source": "CLAUDE.md",
+          "target": "~/.claude/CLAUDE.md"
+        },
+        {
+          "source": "AGENTS.md",
+          "target": "~/.claude/rules/unity/AGENTS.md"
+        },
+        {
+          "source": "MEMORY.md",
+          "target": "~/.claude/rules/unity/MEMORY.md"
+        }
+      ],
+      "projectRules": [
+        {
+          "source": "CLAUDE.md",
+          "target": "CLAUDE.md"
+        }
+      ],
+      "enabled": {
+        "user": true,
+        "project": true
+      },
+      "builtIn": true
+    },
+    "augment": {
+      "id": "augment",
+      "userPath": "~/.augment/skills",
+      "projectPath": ".augment/skills",
+      "enabled": {
+        "user": false,
+        "project": false
+      },
+      "builtIn": true
+    },
+    "copilot": {
+      "id": "copilot",
+      "userPath": "~/.copilot/skills",
+      "projectPath": ".github/skills",
+      "userRules": [
+        {
+          "source": "AGENTS.md",
+          "target": "~/.copilot/copilot-instructions.md"
+        },
+        {
+          "source": "MEMORY.md",
+          "target": "~/.copilot/MEMORY.md"
+        }
+      ],
+      "syncSkills": false,
+      "enabled": {
+        "user": false,
+        "project": false
+      },
+      "builtIn": true
+    },
+    "cursor": {
+      "id": "cursor",
+      "userPath": "~/.cursor/skills",
+      "projectPath": ".cursor/skills",
+      "userRules": [
+        {
+          "source": "AGENTS.md",
+          "target": "~/.cursor/rules/unity-agents.mdc",
+          "format": "cursor-rule"
+        },
+        {
+          "source": "MEMORY.md",
+          "target": "~/.cursor/rules/unity-memory.mdc",
+          "format": "cursor-rule"
+        }
+      ],
+      "enabled": {
+        "user": true,
+        "project": true
+      },
+      "builtIn": true
+    },
+    "devin": {
+      "id": "devin",
+      "userPath": "~/.config/devin/skills",
+      "projectPath": ".devin/skills",
+      "enabled": {
+        "user": false,
+        "project": false
+      },
+      "builtIn": true
+    },
+    "factory": {
+      "id": "factory",
+      "userPath": "~/.factory/skills",
+      "projectPath": ".factory/skills",
+      "enabled": {
+        "user": false,
+        "project": false
+      },
+      "builtIn": true
+    },
+    "gemini": {
+      "id": "gemini",
+      "userPath": "~/.gemini/skills",
+      "projectPath": ".gemini/skills",
+      "userRules": [
+        {
+          "source": "AGENTS.md",
+          "target": "~/.gemini/GEMINI.md"
+        },
+        {
+          "source": "MEMORY.md",
+          "target": "~/.gemini/MEMORY.md"
+        }
+      ],
+      "syncSkills": false,
+      "enabled": {
+        "user": false,
+        "project": false
+      },
+      "builtIn": true
+    },
+    "goose": {
+      "id": "goose",
+      "userPath": "~/.config/goose/skills",
+      "projectPath": ".goose/skills",
+      "enabled": {
+        "user": false,
+        "project": false
+      },
+      "builtIn": true
+    },
+    "openclaw": {
+      "id": "openclaw",
+      "userPath": "~/.openclaw/skills",
+      "projectPath": ".agents/skills",
+      "enabled": {
+        "user": false,
+        "project": false
+      },
+      "builtIn": true
+    },
+    "opencode": {
+      "id": "opencode",
+      "userPath": "~/.config/opencode/skills",
+      "projectPath": ".opencode/skills",
+      "userRules": [
+        {
+          "source": "AGENTS.md",
+          "target": "~/.config/opencode/AGENTS.md"
+        },
+        {
+          "source": "MEMORY.md",
+          "target": "~/.config/opencode/MEMORY.md"
+        }
+      ],
+      "enabled": {
+        "user": false,
+        "project": false
+      },
+      "builtIn": true
+    },
+    "openhands": {
+      "id": "openhands",
+      "userPath": "~/.openhands/skills",
+      "projectPath": ".openhands/skills",
+      "enabled": {
+        "user": false,
+        "project": false
+      },
+      "builtIn": true
+    },
+    "prime": {
+      "id": "prime",
+      "userPath": "~/.prime/agent/skills",
+      "projectPath": ".agents/skills",
+      "userRules": [
+        {
+          "source": "AGENTS.md",
+          "target": "~/.prime/agent/AGENTS.md"
+        },
+        {
+          "source": "MEMORY.md",
+          "target": "~/.prime/agent/MEMORY.md"
+        }
+      ],
+      "syncSkills": false,
+      "enabled": {
+        "user": true,
+        "project": false
+      },
+      "builtIn": true
+    },
+    "prime-env-harness": {
+      "id": "prime-env-harness",
+      "userPath": "~/.prime-env-harness/skills",
+      "projectPath": ".agents/skills",
+      "userRules": [
+        {
+          "source": "AGENTS.md",
+          "target": "~/.prime-env-harness/AGENTS.md"
+        },
+        {
+          "source": "MEMORY.md",
+          "target": "~/.prime-env-harness/MEMORY.md"
+        }
+      ],
+      "syncSkills": false,
+      "enabled": {
+        "user": true,
+        "project": false
+      },
+      "builtIn": true
+    },
+    "qwen": {
+      "id": "qwen",
+      "userPath": "~/.qwen/skills",
+      "projectPath": ".qwen/skills",
+      "enabled": {
+        "user": false,
+        "project": false
+      },
+      "builtIn": true
+    },
+    "windsurf": {
+      "id": "windsurf",
+      "userPath": "~/.codeium/windsurf/skills",
+      "projectPath": ".windsurf/skills",
+      "enabled": {
+        "user": false,
+        "project": false
+      },
+      "builtIn": true
+    },
+    "codex-legacy": {
+      "id": "codex-legacy",
+      "userPath": "/Users/nicolasfonteyne/.codex/skills",
+      "projectPath": ".codex/skills",
+      "userRules": [],
+      "projectRules": [],
+      "enabled": {
+        "user": true,
+        "project": true
+      },
+      "builtIn": false
+    }
+  },
+  "projects": []
+}

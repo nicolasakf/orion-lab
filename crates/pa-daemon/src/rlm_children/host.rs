@@ -1,6 +1,6 @@
 //! The host adapter concern: the `RlmSubagentHost` wire surface
 //! (`spawn`, `create_session`, `list_subagents`, `delete_subagent`,
-//! `collect`) over the supervisor's child-sessions registry, with the
+//! `pause_subagents`, `collect`) over the supervisor's child-sessions registry, with the
 //! spawn-admission helpers only this surface uses.
 use super::{
     assert_thinking_supported, bail, create_default_rlm_subagent_session_name, json, now_ms,
@@ -415,6 +415,71 @@ impl RlmSubagentHost for SupervisorChildSessions {
                 subagent: entry,
                 outcome: Some("deleted"),
             })
+        })
+    }
+
+    fn pause_subagents(&self, targets: Vec<String>) -> RlmHostFuture<Vec<RlmSubagentEntry>> {
+        let this = Arc::clone(&self.inner);
+        Box::pin(async move {
+            // Resolve outside the registry lock (`resolve_record` takes it
+            // too); an empty selector list means every direct child, and a
+            // child named twice is paused once.
+            let mut records: Vec<Arc<Mutex<ChildRecord>>> = if targets.is_empty() {
+                this.children.lock().await.clone()
+            } else {
+                Vec::with_capacity(targets.len())
+            };
+            for target in &targets {
+                let record = this.resolve_record(target, "subagent").await?;
+                if !records.iter().any(|seen| Arc::ptr_eq(seen, &record)) {
+                    records.push(record);
+                }
+            }
+            let mut paused = Vec::new();
+            let mut abort_error: Option<anyhow::Error> = None;
+            for record in &records {
+                // Only a child whose turn is verifiably in flight is
+                // interrupted. An abort that lands before the task prompt
+                // does (an unadmitted or not-yet-busy child) would leave
+                // the session refusing that prompt, killing the child.
+                let (admitted, running, active_session_id) = {
+                    let record = record.lock().await;
+                    (
+                        record.prompt_admitted,
+                        record.settled_status.is_none(),
+                        record.active_session_id.clone(),
+                    )
+                };
+                if !admitted
+                    || !running
+                    || !matches!(this.child_busy(&active_session_id).await, Ok(true))
+                {
+                    continue;
+                }
+                // The same command the child's own Esc sends: it interrupts
+                // the in-flight turn and leaves the session, its registry
+                // row, and its usage tracking untouched. The settle watcher
+                // sees the child go idle and settles it like any other run.
+                let abort = DaemonCommand::Abort {
+                    id: None,
+                    active_session_id: active_session_id.clone(),
+                    rest: serde_json::Map::default(),
+                };
+                if let Err(error) = this
+                    .command(&abort, KILL_TIMEOUT_MS)
+                    .await
+                    .with_context(|| format!("pause RLM child session {active_session_id}"))
+                {
+                    abort_error.get_or_insert(error);
+                    continue;
+                }
+                let record = record.lock().await;
+                paused.push(SupervisorChildSessions::entry(&record));
+            }
+            match abort_error {
+                Some(error) => Err(error),
+                None => Ok(paused),
+            }
         })
     }
 

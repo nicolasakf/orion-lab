@@ -758,6 +758,24 @@ impl Supervisor {
                         // broadcast.
                         let _ =
                             events.send((ClientRouting::Broadcast, std::sync::Arc::new(payload)));
+                    } else if outbound_type == "idle_notification" {
+                        // A chat with no attached client went idle: every
+                        // connected client posts the notice through its own
+                        // terminal, so the terminal app (not a script host)
+                        // owns the banner and its click. The send fails only
+                        // when no client is connected at all, and then the
+                        // daemon posts it itself.
+                        let title = payload
+                            .get("title")
+                            .and_then(Value::as_str)
+                            .unwrap_or_default()
+                            .to_string();
+                        if events
+                            .send((ClientRouting::Broadcast, std::sync::Arc::new(payload)))
+                            .is_err()
+                        {
+                            crate::idle_notification::post_idle_notification(&title);
+                        }
                     }
                 }
                 reader_resident.note_connection_lost(connection_epoch);

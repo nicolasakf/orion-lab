@@ -132,7 +132,12 @@ pub struct SessionEngine {
     pub skill_diagnostics: Vec<crate::skills::ResourceDiagnostic>,
     pub prompt_templates: Vec<PromptTemplate>,
     pub agents_files: Vec<crate::resources::ContextFile>,
-    pub system_prompt: String,
+    /// The assembled prompt the agent runs; follows a live model switch
+    /// (read it through [`SessionEngine::system_prompt`]).
+    system_prompt: std::sync::Mutex<String>,
+    /// Owned prompt inputs for the rebuild on a model switch; `None` for a
+    /// participant, whose prompt is fixed.
+    prompt_inputs: Option<super::model_prompt::ModelPromptInputs>,
     /// The session's goal driver: the same instance the kernel `goal.*`
     /// host handlers reach, so `/goal` and `goal.complete()` in the kernel
     /// observe one state machine.
@@ -578,49 +583,29 @@ async fn create_session_inner(
         provisioner.prewarm();
     }
 
-    let prompt_guidelines = config.prompt_guidelines.clone();
-
-    // The per-model prompt layer keys on the resolved `provider/id`
-    // selector; vision capability gates the image-input line. Both are
-    // captured before `model_info` moves into the turn-boundary handler.
-    let prompt_model_selector = Some(format!("{}/{}", model_info.provider, model_info.id));
-    let prompt_vision_capable = Some(model_info.input.contains(&pa_types::ai::ModelInput::Image));
-    let system_prompt = if participant {
-        config.custom_system_prompt.clone().unwrap_or_default()
-    } else {
-        crate::prompts::system_prompt::build_system_prompt(
-            &crate::prompts::system_prompt::BuildSystemPromptOptions {
-                custom_prompt: resources.system_prompt.clone(),
-                model: prompt_model_selector.as_deref(),
-                vision_capable: prompt_vision_capable,
-                cwd: cwd.display().to_string(),
-                messages_path: conversation_log.clone(),
-                context_files: resources
-                    .agents_files
-                    .iter()
-                    .map(|file| (file.path.display().to_string(), file.content.clone()))
-                    .collect(),
-                skills: resources.skills.clone(),
-                selected_tools: Some(
-                    active_tool_names
-                        .iter()
-                        .map(String::as_str)
-                        .collect::<Vec<_>>(),
-                ),
-                allow_recursion: config.allow_recursion,
-                // The session's recursion depth rides the dynamic tail's
-                // session-role section: a spawned child's prompt must read
-                // "depth: N (not root)" with the child-agent reply doctrine,
-                // never the root identity.
-                rlm_depth: config.rlm_depth,
-                generic_mcp_servers,
-                prompt_guidelines: Some(prompt_guidelines),
-                // Set by the Prime Env Harness application at startup
-                // and inherited by its daemon and workers.
-                environment_harness: std::env::var_os("PRIME_ENV_HARNESS_APP").is_some(),
-                ..Default::default()
-            },
-        )
+    // The prompt keys on the running model (the per-model layer and the
+    // image-input line), so a builder session keeps its owned inputs and
+    // rebuilds the prompt when the model is switched live. A participant's
+    // prompt is the supplied text and never changes with the model.
+    let prompt_inputs = (!participant).then(|| super::model_prompt::ModelPromptInputs {
+        custom_prompt: resources.system_prompt.clone(),
+        cwd: cwd.display().to_string(),
+        messages_path: conversation_log.clone(),
+        context_files: resources
+            .agents_files
+            .iter()
+            .map(|file| (file.path.display().to_string(), file.content.clone()))
+            .collect(),
+        skills: resources.skills.clone(),
+        selected_tools: active_tool_names.clone(),
+        allow_recursion: config.allow_recursion,
+        rlm_depth: config.rlm_depth,
+        generic_mcp_servers,
+        prompt_guidelines: config.prompt_guidelines.clone(),
+    });
+    let system_prompt = match &prompt_inputs {
+        Some(inputs) => inputs.build(&model_info),
+        None => config.custom_system_prompt.clone().unwrap_or_default(),
     };
 
     // Harness digest inputs: global state from the agent dir, local state
@@ -906,7 +891,8 @@ async fn create_session_inner(
         skill_diagnostics: resources.skill_diagnostics,
         prompt_templates: resources.prompts,
         agents_files: resources.agents_files,
-        system_prompt,
+        system_prompt: std::sync::Mutex::new(system_prompt),
+        prompt_inputs,
         goal_driver,
         queued_goal_context_purge: config.queued_goal_context_purge.clone(),
         mcp_manager,
@@ -918,18 +904,42 @@ async fn create_session_inner(
 }
 
 impl SessionEngine {
-    /// Live model-facts bookkeeping for the turn-boundary surface: after
-    /// a model switch the registered `model.info` handler and the context
-    /// window the usage estimate reads follow the model the session now
-    /// runs (the TS runtime reads both live, not at assembly time).
-    pub fn update_model_facts(&self, model: &pa_types::ai::Model) {
+    /// The prompt the agent currently runs.
+    #[must_use]
+    pub fn system_prompt(&self) -> String {
+        self.system_prompt
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clone()
+    }
+
+    /// Everything the session derives from the model it runs, after a live
+    /// model switch: the registered `model.info` handler and the context
+    /// window the usage estimate read, and the system prompt (the per-model
+    /// layer and the image-input line), which is rebuilt and handed to the
+    /// agent for the next request. Without it the session keeps acting on
+    /// the previous model's capabilities (the TS runtime reads them live,
+    /// not at assembly time).
+    pub async fn update_model_facts(&self, model: &pa_types::ai::Model) {
+        let model_info = super::turn_boundary::ModelInfo {
+            id: model.id.clone(),
+            provider: model.provider.clone(),
+            input: model.input.clone(),
+        };
+        if let Some(inputs) = &self.prompt_inputs {
+            let rebuilt = inputs.build(&model_info);
+            self.session
+                .agent()
+                .set_system_prompt(rebuilt.clone())
+                .await;
+            *self
+                .system_prompt
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner) = rebuilt;
+        }
         super::turn_boundary::TurnBoundaryRequests::rebind_model_facts(
             &self.turn_boundary,
-            super::turn_boundary::ModelInfo {
-                id: model.id.clone(),
-                provider: model.provider.clone(),
-                input: model.input.clone(),
-            },
+            model_info,
             (model.context_window > 0).then_some(model.context_window),
         );
     }

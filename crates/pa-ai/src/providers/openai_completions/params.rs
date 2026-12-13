@@ -221,15 +221,15 @@ pub(crate) fn build_params(
     }
 
     if model.base_url.contains("ai-gateway.vercel.sh") {
-        if let Some(crate::types::CompatKind::OpenAiCompletions(compat)) = model.compat_kind() {
-            if let Some(options) = compat
-                .as_ref()
-                .vercel_gateway_routing
-                .as_ref()
-                .and_then(gateway_routing::provider_options)
-            {
-                params.insert("providerOptions".into(), options);
+        let compat = model.compat_kind();
+        let routing = match &compat {
+            Some(crate::types::CompatKind::OpenAiCompletions(compat)) => {
+                compat.vercel_gateway_routing.as_ref()
             }
+            _ => None,
+        };
+        if let Some(options) = gateway_routing::provider_options(model, routing) {
+            params.insert("providerOptions".into(), options);
         }
     }
 

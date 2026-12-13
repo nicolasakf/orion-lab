@@ -75,6 +75,17 @@ impl SessionUi {
             recent_models: self.model_recent_models.clone(),
             thinking_level,
             scoped_models,
+            zero_data_retention_off: state
+                .as_ref()
+                .and_then(|state| state.get("zeroDataRetentionOffModels"))
+                .and_then(Value::as_array)
+                .map(|models| {
+                    models
+                        .iter()
+                        .filter_map(Value::as_str)
+                        .map(str::to_string)
+                        .collect()
+                }),
             viewport_rows: picker_viewport_rows(view.terminal_rows()),
         };
         // TS `handleModelCommand` always opens the menu (an empty catalog
@@ -210,6 +221,43 @@ impl SessionUi {
                     .collect();
                 self.send_scoped_models(entries, "reorder_scope", true, view)
                     .await;
+            }
+            Some(ModelPickerAction::ZeroDataRetentionChanged {
+                provider,
+                model_id,
+                enabled,
+            }) => {
+                let saved = self
+                    .bounded_request(
+                        Duration::from_millis(UI_REQUEST_TIMEOUT_MS),
+                        DaemonCommand::SetModelZeroDataRetention {
+                            id: None,
+                            active_session_id: self.active_session_id.clone(),
+                            provider: provider.clone(),
+                            model_id: model_id.clone(),
+                            enabled,
+                            rest: Map::default(),
+                        },
+                    )
+                    .await;
+                match saved {
+                    Ok(_) => {
+                        if let Some(telemetry) = self.telemetry.clone() {
+                            tokio::spawn(async move {
+                                telemetry.model_zdr_toggled(enabled).await;
+                            });
+                        }
+                    }
+                    Err(error) => {
+                        // Nothing was saved: the picker goes back to the
+                        // state requests still use.
+                        if let Some(picker) = view.model_picker.as_mut() {
+                            picker.set_zero_data_retention(&provider, &model_id, !enabled);
+                        }
+                        self.error_row(&format!("{error:#}"), view);
+                    }
+                }
+                self.dirty = true;
             }
             Some(ModelPickerAction::Cancel) => {
                 view.model_picker = None;
